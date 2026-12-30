@@ -1,0 +1,346 @@
+{
+ "mine": [
+  {
+   "id": "kursi",
+   "title": "Ayatul Kursi",
+   "quran": "2:255",
+   "translit": "Allāhu lā ilāha illā huwa ‘l-Ḥayyul-Qayyūm, lā ta'khudhuhu sinatun wa lā nawm, lahu mā fis-samāwāti wa māfil-arḍ, man dhal-ladhī yashfaʿu ʿindahu illā bi'idhnih, yaʿlamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bishay'im-min ʿilmihi illā bimā shā', wasiʿa kursiyyuhus-samāwāti wal-arḍ, wa lā ya'ūduhu hifẓuhumā, wa huwal-ʿAliyyu‘l-ʿAẓīm.",
+   "source": "Quran 2:255. Morning and evening: Al-Hakim 1 / 562, Al-Albani graded it as authentic in Sahihut-Targhib wat-Tarhib 1/273, and traces it to An-Nasa'i and At-Tabarani.",
+   "count": 1
+  },
+  {
+   "id": "ikhlas",
+   "title": "Al-Ikhlas",
+   "quran": "112:1-4",
+   "basmala": true,
+   "translit": "Qul huwal laahu ahad (1) Allah hus-samad (2) Lam yalid wa lam yoolad (3) Wa lam yakul-lahoo kufuwan ahad (4)",
+   "source": "Quran 112:1-4. Abu Dawud 5082 and Tirmidhi 3575: recited three times, morning and evening.",
+   "count": 3
+  },
+  {
+   "id": "falaq",
+   "title": "Al-Falaq",
+   "quran": "113:1-5",
+   "basmala": true,
+   "translit": "Qul a'oozu bi rabbil-falaq (1) Min sharri maa khalaq (2) Wa min sharri ghaasiqin izaa waqab (3) Wa min sharrin-naffaa-taati fil 'uqad (4) Wa min sharri haasidin izaa hasad (5)",
+   "source": "Quran 113:1-5. Abu Dawud 5082 and Tirmidhi 3575: recited three times, morning and evening.",
+   "count": 3
+  },
+  {
+   "id": "nas",
+   "title": "An-Nas",
+   "quran": "114:1-6",
+   "basmala": true,
+   "translit": "Qul a'oozu birabbin naas (1) Malikin naas (2) Ilaahin naas (3) Min sharril waswaasil khannaas (4) Allazee yuwaswisu fee sudoorin naas (5) Minal jinnati wannaas (6)",
+   "source": "Quran 114:1-6. Abu Dawud 5082 and Tirmidhi 3575: recited three times, morning and evening.",
+   "count": 3
+  },
+  {
+   "id": "sayyid",
+   "title": "Sayyidul Istighfar",
+   "ar": "اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَىَّ وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ",
+   "translit": "Allahumma anta Rabbi la ilaha illa anta, Khalaqtani wa ana ʿAbduka, wa ana ʿala ʿahdika wa waʿdika mastataʿtu, Aʿudhu bika min Sharri ma sanaʿtu, abu'u Laka biniʿmatika ʿalaiya, wa abu'u laka bidhanbi faghfir lee fa innahu la yaghfiru adhdhunuba illa anta.",
+   "meaning": "O Allah, You are my Lord, none has the right to be worshipped except You, You created me and I am Your servant and I abide to Your covenant and promise as best I can, I take refuge in You from the evil of which I have committed. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for verily none can forgive sin except You.",
+   "source": "Sahih al-Bukhari 6306.",
+   "count": 1
+  },
+  {
+   "id": "bismillah",
+   "title": "Bismilladhi la yadurru",
+   "ar": "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+   "translit": "Bismillāh, alladhi lā yaḍurru maʿa ismihi shai'un fil-arḍi wa lā fis-samā', wa huwas-Samīʿul ʿAlīm",
+   "meaning": "In the Name of Allah, who with His Name, nothing in the earth or the heavens can cause harm, and He is the Hearing, the Knowing.",
+   "source": "Tirmidhi 3388 (hasan sahih gharib, al-Tirmidhi) and Abu Dawud 5088: three times, morning and evening.",
+   "count": 3
+  },
+  {
+   "id": "subhan",
+   "title": "SubhanAllahi wa bihamdihi",
+   "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+   "translit": "Subhanal-lahi wabihamdih.",
+   "meaning": "How perfect Allah is and I praise Him.",
+   "source": "Sahih Muslim 2692: one hundred times, morning and evening.",
+   "count": 100
+  },
+  {
+   "id": "tunjina",
+   "title": "Salatul Tunjina",
+   "tag": "A later salawat, not a hadith",
+   "ar": "اللّهُمَّ صَلِّ عَلَى مُحَمَّدٍ صَلاةً تُنْجِيْنا بِهَا مِنْ جَمِيْعِ الْاَهْوَالِ والآفاتِ وتَقْضِىْ لَنا بِها جَمِيعَ الْحَاجَاتِ وتُطَهِّرُنا بِها مِن جَمِيْعِ السيئات وتَرْفَعُنا بِها عندك اعْلَى الدَّرَجَات وتُبَلِّغُنا بِها اقْصَى الْغَايَاتِ مِنْ جَمِيعِ الْخَيرَاتِ فِى الْحَياةِ وَبَعْدَ الْمَمَاتِ",
+   "translit": "Allahumma salli ‘ala Muhammadin salatan tunjina biha min jami’il ahwali wal aafaati wa taqdi lana biha jami’al hajati wa tu tahhiruna biha min jami’is sayyi ati wa tarfa’una biha ‘indaka a’alad darajati watu ballighuna biha aqsal ghayati min jami’il khayrati fil hayati wa ba’dal mamat",
+   "meaning": "",
+   "source": "Al-Sakhawi, al-Qawl al-Badiʿ, p. 415 (another edition: p. 435), quoting al-Fakihani, al-Fajr al-Munir. It goes back to a dream of Shaykh Musa al-Darir, so it is not a narration from the Prophet ﷺ, and this site sets no number for it. Vowelled text from HadithAnswers.com, checked against the printed page; the word السيئات follows the printed spelling.",
+   "count": null
+  }
+ ],
+ "pool": [
+  {
+   "id": "h9",
+   "title": "On reaching the morning",
+   "ar": "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
+   "translit": "Allahumma bika asbahna, wabika amsayna, wabika nahya, wabika namootu wa-ilaykan-nushoor.",
+   "meaning": "O Allah, by Your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and die and unto You is our resurrection",
+   "source": "Hisn al-Muslim. Al-Tirmidhi, 5/466, No. 3391, and see: Sahih Al-Tirmidhi 3/142.",
+   "when": "m"
+  },
+  {
+   "id": "h17",
+   "title": "Hasbiyallahu",
+   "ar": "حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+   "translit": "Hasbiyal-lahu la ilaha illa huwa, ʿalayhi tawakkalt, wahuwa rabbul-ʿarshil-ʿatheem",
+   "meaning": "Allah is Sufficient for me, none has the right to be worshipped except Him, upon Him I rely and He is Lord of the exalted throne.",
+   "source": "Hisn al-Muslim. It was narrated by Ibn As-Sunni, No. 71, attributed directly to the Prophet (Marfu'), and by Abu Dawud as a statement of a Companion (Mawquf), 4/321, No. 5081. The chain of transmission was authenticated by Shu'ayb and 'Abd al-Qadir al-Arna'ut. See: Zad Al-Ma'ad 2/376.",
+   "when": "b"
+  },
+  {
+   "id": "h21",
+   "title": "Raditu billahi rabba",
+   "ar": "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ ﷺ نَبِيًّا",
+   "translit": "Radeetu billahi rabban wabil-islami deenan wabiMuhammadin nabiyya.",
+   "meaning": "I am pleased with Allah as a Lord, and Islam as a religion and Muhammad as a Prophet.",
+   "source": "Hisn al-Muslim. Ahmad, 4/337, No. 18967, Al-Nasa'i in 'Amal Al-Yawm wal-Laylah, No. 4, Ibn Al-Sunni, No. 68, Abu Dawood, 4/318, No. 1531, and Al-Tirmidhi, 5/465, No. 3389. Sheikh Ibn Baz classified it as hasan in Tuhfat Al-Akhyar, p. 39.",
+   "when": "b"
+  },
+  {
+   "id": "h23",
+   "title": "For the good of the day",
+   "ar": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ",
+   "translit": "Asbahna wa-asbahal-mulku lillahi rabbil-ʿalameen, allahumma innee as-aluka khayra hathal-yawm, fat-hahu, wanasrahu, wanoorahu, wabarakatahu, wahudahu, wa-aʿoothu bika min sharri ma feehi, washarri ma baʿdah.",
+   "meaning": "We have reached the morning and at this very time all sovereignty belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of this day, its triumphs and its victories, its light and its blessings and its guidance, and I take refuge in You from the evil of this day and the evil that follows it.",
+   "source": "Hisn al-Muslim. Abu Dawud 4/322. Its transmission chain is good (Hasan). See also Ibn Al-Qayyim, Zadul- Ma'ad 2/273.",
+   "when": "m"
+  },
+  {
+   "id": "h27",
+   "title": "For knowledge, provision and deeds",
+   "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً",
+   "translit": "Allahumma innee as-aluka ʿilman nafiʿan, warizqan tayyiban, waʿamalan mutaqabbalan.",
+   "meaning": "O Allah, I ask You for knowledge which is beneficial and sustenance which is good, and deeds which are acceptable.",
+   "source": "Hisn al-Muslim. It was narrated by Ibn Al-Sunni in 'Amal Al-Yawm wal-Laylah, No. 54, and by Ibn Majah, No. 925. The chain of transmission was classified as hasan by 'Abd al-Qadir and Shu'ayb al-Arna'ut in their verification of Zad Al-Ma'ad, 2/375.",
+   "when": "m"
+  },
+  {
+   "id": "h28",
+   "title": "La ilaha illallahu wahdah",
+   "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+   "translit": "La ilaha illal-lah, wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa ʿala kulli shay-in qadeer.",
+   "meaning": "None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise, and He is over all things omnipotent.",
+   "source": "Hisn al-Muslim. Sahih Al-Bukhari: 6404, Sahih Muslim: 2693, Al-Nasa'i in 'Amal Al-Yawm wal-Laylah, No. 24. See: Sahih Al-Targhib wal-Tarhib, 1/272, Tuhfat Al-Akhyar by Ibn Baz, p. 44, and its virtue in: p. 146, hadith No. 255. Once when feeling lazy: Abu Dawood, No. 5077, Ibn Majah, No. 3798, Ahmad, No. 8719. See: Sahih Al-Targhib wal-Tarhib, 1/270, Sahih Abi Dawood, 3/957, Sahih Ibn Majah, 2/331, and Zad Al-Ma'ad, 2/377.",
+   "when": "b"
+  },
+  {
+   "id": "h30",
+   "title": "Refuge in the perfect words of Allah",
+   "ar": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+   "translit": "aʿoothu bikalimatil-lahit-tammati min sharri ma khalaq.",
+   "meaning": "I take refuge in Allah’s perfect words from the evil He has created.",
+   "source": "Hisn al-Muslim. Ahmad 2/ 290, An-Nasa'i, 'Amalul-Yawm wal-Laylah No. 590, At-Tirmidhi 3/187, Ibn As-Sunni No. 68. According to Al-Albani, Ibn Majah's (2/266) chain of transmission is sound (Sahih), and following Ibn Baz 45, At-Tirmidhi's report is good (Hasan).",
+   "when": "b"
+  },
+  {
+   "id": "h31",
+   "title": "SubhanAllah, by the number of His creation",
+   "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+   "translit": "Subhanal-lahi wabihamdih, ʿadada khalqihi warida nafsih, wazinata ʿarshih, wamidada kalimatih.",
+   "meaning": "How perfect Allah is and I praise Him by the number of His creation and His pleasure, and by the weight of His throne, and the ink of His words.",
+   "source": "Hisn al-Muslim. Muslim 4/2090, No. 2726.",
+   "when": "b"
+  },
+  {
+   "id": "h33",
+   "title": "Astaghfirullah",
+   "ar": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+   "translit": "Astaghfirullaaha wa 'atoobu 'ilayhi",
+   "meaning": "I seek Allaah’s forgiveness and I turn to Him in repentance.",
+   "source": "Hisn al-Muslim. Al-Bukhari with Al-Fath, 11/101 [No. 6307], and Muslim, 4/2075 [No. 2702].",
+   "when": "b"
+  },
+  {
+   "id": "h34",
+   "title": "SubhanAllahi wa bihamdihi",
+   "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+   "translit": "Subhanal-lahi wabihamdih.",
+   "meaning": "How perfect Allah is and I praise Him.",
+   "source": "Hisn al-Muslim. Muslim 2692.",
+   "when": "b"
+  },
+  {
+   "id": "sayyid",
+   "title": "Sayyidul Istighfar",
+   "ar": "اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَىَّ وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ",
+   "translit": "Allahumma anta Rabbi la ilaha illa anta, Khalaqtani wa ana ʿAbduka, wa ana ʿala ʿahdika wa waʿdika mastataʿtu, Aʿudhu bika min Sharri ma sanaʿtu, abu'u Laka biniʿmatika ʿalaiya, wa abu'u laka bidhanbi faghfir lee fa innahu la yaghfiru adhdhunuba illa anta.",
+   "meaning": "O Allah, You are my Lord, none has the right to be worshipped except You, You created me and I am Your servant and I abide to Your covenant and promise as best I can, I take refuge in You from the evil of which I have committed. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for verily none can forgive sin except You.",
+   "source": "Sahih al-Bukhari 6306.",
+   "when": "b"
+  },
+  {
+   "id": "bismillah",
+   "title": "Bismilladhi la yadurru",
+   "ar": "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+   "translit": "Bismillāh, alladhi lā yaḍurru maʿa ismihi shai'un fil-arḍi wa lā fis-samā', wa huwas-Samīʿul ʿAlīm",
+   "meaning": "In the Name of Allah, who with His Name, nothing in the earth or the heavens can cause harm, and He is the Hearing, the Knowing.",
+   "source": "Tirmidhi 3388 (hasan sahih gharib, al-Tirmidhi) and Abu Dawud 5088: three times, morning and evening.",
+   "when": "b"
+  },
+  {
+   "id": "q2:128",
+   "title": "A dua from Surah Al-Baqara",
+   "quran": "2:128",
+   "translit": "Rabbana waijʿalna muslimayni laka wamin thurriyyatina ommatan muslimatan laka waarina manasikana watub ʿalayna innaka anta alttawwabu alrraheemu",
+   "source": "Quran 2:128, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q2:201",
+   "title": "A dua from Surah Al-Baqara",
+   "quran": "2:201",
+   "translit": "Waminhum man yaqoolu rabbana atina fee alddunya hasanatan wafee alakhirati hasanatan waqina ʿathaba alnnari",
+   "source": "Quran 2:201, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q2:286",
+   "title": "A dua from Surah Al-Baqara",
+   "quran": "2:286",
+   "translit": "La yukallifu Allahu nafsan illa wusʿaha laha ma kasabat waʿalayha ma iktasabat rabbana la tuakhithna in naseena aw akhtana rabbana wala tahmil ʿalayna isran kama hamaltahu ʿala allatheena min qablina rabbana wala tuhammilna ma la taqata lana bihi waoʿfu ʿanna waighfir lana wairhamna anta mawlana faonsurna ʿala alqawmi alkafireena",
+   "source": "Quran 2:286, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q3:8",
+   "title": "A dua from Surah Aal-i-Imraan",
+   "quran": "3:8",
+   "translit": "Rabbana la tuzigh quloobana baʿda ith hadaytana wahab lana min ladunka rahmatan innaka anta alwahhabu",
+   "source": "Quran 3:8, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q3:53",
+   "title": "A dua from Surah Aal-i-Imraan",
+   "quran": "3:53",
+   "translit": "Rabbana amanna bima anzalta waittabaʿna alrrasoola faoktubna maʿa alshshahideena",
+   "source": "Quran 3:53, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q3:147",
+   "title": "A dua from Surah Aal-i-Imraan",
+   "quran": "3:147",
+   "translit": "Wama kana qawlahum illa an qaloo rabbana ighfir lana thunoobana waisrafana fee amrina wathabbit aqdamana waonsurna ʿala alqawmi alkafireena",
+   "source": "Quran 3:147, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q7:23",
+   "title": "A dua from Surah Al-A'raaf",
+   "quran": "7:23",
+   "translit": "Qala rabbana thalamna anfusana wain lam taghfir lana watarhamna lanakoonanna mina alkhasireena",
+   "source": "Quran 7:23, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q14:40",
+   "title": "A dua from Surah Ibrahim",
+   "quran": "14:40",
+   "translit": "Rabbi ijʿalnee muqeema alssalati wamin thurriyyatee rabbana wtaqabbal duʿai",
+   "source": "Quran 14:40, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q14:41",
+   "title": "A dua from Surah Ibrahim",
+   "quran": "14:41",
+   "translit": "Rabbana ighfir lee waliwalidayya walilmumineena yawma yaqoomu alhisabu",
+   "source": "Quran 14:41, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q17:80",
+   "title": "A dua from Surah Al-Israa",
+   "quran": "17:80",
+   "translit": "Waqul rabbi adkhilnee mudkhala sidqin waakhrijnee mukhraja sidqin waijʿal lee min ladunka sultanan naseeran",
+   "source": "Quran 17:80, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q18:10",
+   "title": "A dua from Surah Al-Kahf",
+   "quran": "18:10",
+   "translit": "Ith awa alfityatu ila alkahfi faqaloo rabbana atina min ladunka rahmatan wahayyi lana min amrina rashadan",
+   "source": "Quran 18:10, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q20:114",
+   "title": "A dua from Surah Taa-Haa",
+   "quran": "20:114",
+   "translit": "Fataʿala Allahu almaliku alhaqqu wala taʿjal bialqurani min qabli an yuqda ilayka wahyuhu waqul rabbi zidnee ʿilman",
+   "source": "Quran 20:114, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q21:87",
+   "title": "A dua from Surah Al-Anbiyaa",
+   "quran": "21:87",
+   "translit": "Watha alnnooni ith thahaba mughadiban fathanna an lan naqdira ʿalayhi fanada fee alththulumati an la ilaha illa anta subhanaka innee kuntu mina alththalimeena",
+   "source": "Quran 21:87, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q23:118",
+   "title": "A dua from Surah Al-Muminoon",
+   "quran": "23:118",
+   "translit": "Waqul rabbi ighfir wairham waanta khayru alrrahimeena",
+   "source": "Quran 23:118, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q25:65",
+   "title": "A dua from Surah Al-Furqaan",
+   "quran": "25:65",
+   "translit": "Waallatheena yaqooloona rabbana isrif ʿanna ʿathaba jahannama inna ʿathabaha kana gharaman",
+   "source": "Quran 25:65, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q25:74",
+   "title": "A dua from Surah Al-Furqaan",
+   "quran": "25:74",
+   "translit": "Waallatheena yaqooloona rabbana hab lana min azwajina wathurriyyatina qurrata aʿyunin waijʿalna lilmuttaqeena imaman",
+   "source": "Quran 25:74, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q27:19",
+   "title": "A dua from Surah An-Naml",
+   "quran": "27:19",
+   "translit": "Fatabassama dahikan min qawliha waqala rabbi awziʿnee an ashkura niʿmataka allatee anʿamta ʿalayya waʿala walidayya waan aʿmala salihan tardahu waadkhilnee birahmatika fee ʿibadika alssaliheena",
+   "source": "Quran 27:19, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q28:24",
+   "title": "A dua from Surah Al-Qasas",
+   "quran": "28:24",
+   "translit": "Fasaqa lahuma thumma tawalla ila alththilli faqala rabbi innee lima anzalta ilayya min khayrin faqeerun",
+   "source": "Quran 28:24, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q59:10",
+   "title": "A dua from Surah Al-Hashr",
+   "quran": "59:10",
+   "translit": "Waallatheena jaoo min baʿdihim yaqooloona rabbana ighfir lana waliikhwanina allatheena sabaqoona bialeemani wala tajʿal fee quloobina ghillan lillatheena amanoo rabbana innaka raoofun raheemun",
+   "source": "Quran 59:10, the whole verse.",
+   "when": "b"
+  },
+  {
+   "id": "q71:28",
+   "title": "A dua from Surah Nooh",
+   "quran": "71:28",
+   "translit": "Rabbi ighfir lee waliwalidayya waliman dakhala baytiya muminan walilmumineena waalmuminati wala tazidi alththalimeena illa tabaran",
+   "source": "Quran 71:28, the whole verse.",
+   "when": "b"
+  }
+ ]
+}
