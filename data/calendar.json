@@ -1,0 +1,244 @@
+[
+ {
+  "id": "year",
+  "on": [
+   [
+    1,
+    1
+   ]
+  ],
+  "title": "Islamic new year",
+  "text": "The first day of Muharram, one of the four sacred months.",
+  "refs": [
+   [
+    "bukhari",
+    59,
+    7,
+    "3197",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "ashura",
+  "on": [
+   [
+    1,
+    10
+   ]
+  ],
+  "title": "Day of ʿAshura",
+  "text": "A day to fast, with the 9th before it.",
+  "refs": [
+   [
+    "muslim",
+    14,
+    251,
+    "1162a",
+    ""
+   ],
+   [
+    "muslim",
+    14,
+    171,
+    "1134a",
+    ""
+   ]
+  ],
+  "act": "ashura"
+ },
+ {
+  "id": "shaban",
+  "on": [
+   [
+    8,
+    1
+   ]
+  ],
+  "title": "Shaʿban begins",
+  "text": "The month before Ramadan. Apart from Ramadan, the Prophet ﷺ fasted more in it than in any other month.",
+  "refs": [
+   [
+    "bukhari",
+    30,
+    75,
+    "1969",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "ramadan",
+  "on": [
+   [
+    9,
+    1
+   ]
+  ],
+  "title": "Ramadan begins",
+  "text": "The gates of heaven are opened. Fasting starts once the new moon is sighted.",
+  "refs": [
+   [
+    "bukhari",
+    30,
+    8,
+    "1899",
+    ""
+   ],
+   [
+    "bukhari",
+    30,
+    18,
+    "1909",
+    ""
+   ]
+  ],
+  "link": [
+   "#/juz",
+   "Read a juz a day"
+  ]
+ },
+ {
+  "id": "ten",
+  "on": [
+   [
+    9,
+    21
+   ]
+  ],
+  "title": "Last ten nights of Ramadan",
+  "text": "They start the evening before. Look for the Night of Qadr in the odd nights.",
+  "refs": [
+   [
+    "bukhari",
+    32,
+    3,
+    "2017",
+    ""
+   ],
+   [
+    "bukhari",
+    32,
+    10,
+    "2024",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "fitr",
+  "on": [
+   [
+    10,
+    1
+   ]
+  ],
+  "title": "Eid al-Fitr",
+  "text": "No fasting today.",
+  "refs": [
+   [
+    "muslim",
+    14,
+    177,
+    "1138",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "hijjah",
+  "on": [
+   [
+    12,
+    1
+   ]
+  ],
+  "title": "First ten days of Dhul Hijjah",
+  "text": "No good deeds are better than those done in these days.",
+  "refs": [
+   [
+    "bukhari",
+    13,
+    17,
+    "969",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "arafah",
+  "on": [
+   [
+    12,
+    9
+   ]
+  ],
+  "title": "Day of ʿArafah",
+  "text": "A day to fast, if you are not on Hajj.",
+  "refs": [
+   [
+    "muslim",
+    14,
+    251,
+    "1162a",
+    ""
+   ],
+   [
+    "bukhari",
+    30,
+    94,
+    "1988",
+    ""
+   ]
+  ],
+  "act": "arafah"
+ },
+ {
+  "id": "adha",
+  "on": [
+   [
+    12,
+    10
+   ]
+  ],
+  "title": "Eid al-Adha",
+  "text": "No fasting today.",
+  "refs": [
+   [
+    "muslim",
+    14,
+    177,
+    "1138",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "tashriq",
+  "on": [
+   [
+    12,
+    11
+   ],
+   [
+    12,
+    12
+   ],
+   [
+    12,
+    13
+   ]
+  ],
+  "title": "Days of Tashriq",
+  "text": "The three days after Eid, for eating and drinking.",
+  "refs": [
+   [
+    "muslim",
+    14,
+    182,
+    "1141a",
+    ""
+   ]
+  ]
+ }
+]

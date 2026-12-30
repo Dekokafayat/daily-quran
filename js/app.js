@@ -1,6 +1,7 @@
 // Daily Quran. Plain JavaScript, no build step, no tracking. Saved data stays in localStorage.
 import { pageHub, pageSet, pageHadith, pageBook, pageChapter, pageTopics, pageTopic, hadithRow } from './library.js';
 import { pageSunnah, pageAct, sunnahToday } from './sunnah.js';
+import { pageCalendar, hijriLink, soonCard } from './calendar.js';
 import { pageLoved, lovedCard } from './loved.js';
 import { pageLearn, pageSection } from './salah.js';
 import { readable } from './translit.js';
@@ -36,6 +37,7 @@ const ICONS = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   tag: '<path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.500 8.500h.01" stroke-width="3"/>', quote: '<path d="M5 4h14v12h-8l-4 4v-4H5zM9 8.500h6M9 12h4"/>',
   eye: '<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.500"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>',
   heart: '<path d="M12 20S4 15 4 9a4.200 4.200 0 0 1 8-2 4.200 4.200 0 0 1 8 2c0 6-8 11-8 11z"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M12 7.500v6M9.500 11l2.500 2.500 2.500-2.500M11 18h2"/>', moon: '<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500z"/>',
   edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
@@ -144,7 +146,7 @@ function save() {
 const FIELDS = ['title', 'ar', 'translit', 'meaning', 'source'];
 let Q = [], E = [], L = [], searchText = [], base = {}, original = [], pool = [], meta = {};
 let juz = []; // [surah, verse] where each of the 30 parts begins
-let library = { sets: [], occasions: [], themes: [], salah: [], sunnah: [], loved: null, audio: { notes: {}, clips: {} } };
+let library = { sets: [], occasions: [], themes: [], salah: [], sunnah: [], loved: null, calendar: [], audio: { notes: {}, clips: {} } };
 const basmalaOf = (s, a) => (a === 1 && s !== 1 && s !== 9 ? Q[s][a].split(' ').slice(0, 4).join(' ') : '');
 const arabic = (s, a) => (basmalaOf(s, a) ? Q[s][a].split(' ').slice(4).join(' ') : Q[s][a]);
 function parseVerses(text) {
@@ -161,11 +163,11 @@ async function get(url, type) {
   return r[type]();
 }
 async function loadData() {
-  const [su, ar, en, ad, se, sets, themes, salah, jz, sunnah, tl, loved, clips] = await Promise.all([get('data/surahs.json', 'json'), get('data/quran-uthmani.txt', 'text'), get('data/quran-en.json', 'json'), get('data/adhkar.json', 'json'), get('data/quran-search.txt', 'text'), get('data/sets.json', 'json'), get('data/themes.json', 'json'), get('data/salah.json', 'json'), get('data/juz.json', 'json'), get('data/sunnah.json', 'json'), get('data/quran-translit.txt', 'text'), get('data/loved.json', 'json'), get('data/audio.json', 'json')]);
+  const [su, ar, en, ad, se, sets, themes, salah, jz, sunnah, tl, loved, clips, calendar] = await Promise.all([get('data/surahs.json', 'json'), get('data/quran-uthmani.txt', 'text'), get('data/quran-en.json', 'json'), get('data/adhkar.json', 'json'), get('data/quran-search.txt', 'text'), get('data/sets.json', 'json'), get('data/themes.json', 'json'), get('data/salah.json', 'json'), get('data/juz.json', 'json'), get('data/sunnah.json', 'json'), get('data/quran-translit.txt', 'text'), get('data/loved.json', 'json'), get('data/audio.json', 'json'), get('data/calendar.json', 'json')]);
   juz = jz;
   surahs = su; Q = parseVerses(ar); L = parseVerses(tl); E = [null, ...en.surahs.map((s) => [null, ...s])];
   meta = en; pool = ad.pool; original = ad.mine;
-  library = { ...sets, themes, salah, sunnah, loved, audio: clips };
+  library = { ...sets, themes, salah, sunnah, loved, audio: clips, calendar };
   // Every dhikr on the site can be added to her set, so all of them are known by id.
   const all = [...sets.occasions.flatMap((g) => g.sets), ...sets.sets].flatMap((x) => [...(x.items || []), ...(x.evening || [])]);
   base = Object.fromEntries([...all, ...pool, ...original].map((d) => [d.id, d]));
@@ -464,14 +466,14 @@ function pageToday() {
   const items = forPeriod(per), c = counts(per), left = items.filter((d) => (d.count ? (c[d.id] || 0) >= d.count : c[d.id] > 0)).length;
   const tile = (to, i, title, sub) => h('a', { class: 'tile', href: to }, icon(i), h('b', {}, title), h('span', {}, sub));
   return [
-    h('header', { class: 'sky' }, h('div', { class: 'in' }, h('div', {}, h('h1', {}, 'As-salamu alaykum'), h('p', {}, date)), gear()), sky(night)),
+    h('header', { class: 'sky' }, h('div', { class: 'in' }, h('div', {}, h('h1', {}, 'As-salamu alaykum'), h('p', {}, date), hijriLink()), gear()), sky(night)),
     h('section', { class: 'block first' },
       h('div', { class: 'two' },
         tile('#/mine', per === 'm' ? 'today' : 'moon', per === 'm' ? 'Morning adhkar' : 'Evening adhkar', left ? `${left} of ${items.length} done` : `${items.length} to read`),
         tile('#/memorise', 'mic', 'Memorise', dueCount() ? `${dueCount()} ready to revise` : 'Recite and get a score'),
         tile('#/learn', 'beads', 'Learn to pray', 'Wudu to salam'),
         tile('#/juz', 'book', 'Juz by juz', juzRead() ? `${juzRead()} of 30 read` : 'One a day in Ramadan')),
-      continueCard(), lovedCard(), installCard()),
+      soonCard(), continueCard(), lovedCard(), installCard()),
     h('section', { class: 'block' },
       h('div', { class: 'head' }, h('div', {}, h('h2', {}, 'Today’s verses'), h('p', { class: 'soft' }, `${name(p.s)} ${p.s}:${p.a}${p.b > p.a ? '–' + p.b : ''}`)), h('button', { type: 'button', class: 'btn light', onclick: () => { stop(); S.keep = true; save(); play(p.s, p.a); } }, icon('play'), 'Listen')),
       h('div', { class: 'passage' },
@@ -734,6 +736,8 @@ function pageAbout() {
       h('p', {}, 'Claude chose the verses, hadiths and duas for each topic and read each one for fit. This is not a scholar’s selection. No hadith marked weak was used, and those outside Bukhari and Muslim all carry a grade.'),
       h('h2', {}, 'Sunnah acts'),
       h('p', {}, 'Each one shows the hadith it comes from. Reciting Surah al-Kahf on Fridays is not in the list, because its narration is not in the books here and I could not check it. Reminders go into your phone’s own calendar; this site sends nothing. Islamic dates follow the Umm al-Qura calendar.'),
+      h('h2', {}, 'Islamic calendar'),
+      h('p', {}, 'Dates come from Saudi Arabia’s Umm al-Qura calendar, as built into your phone. The marked days link to a hadith in the books on this site. Dates people differ on, such as the Prophet’s ﷺ birthday and the Night Journey, are not marked.'),
       h('h2', {}, 'Learn to pray'),
       h('p', {}, 'Each step links to the hadith or verse it comes from. The adhan and iqamah follow Abu Dawud 499 and 500, letter for letter. The drawings were made for this site. A teacher is still the best way to check your prayer.'),
       h('h2', {}, 'Memorising'),
@@ -744,7 +748,7 @@ function pageAbout() {
 
 /* ---------- routing ---------- */
 const TABS = [['today', 'Today', 'today'], ['quran', 'Quran', 'book'], ['adhkar', 'Adhkar', 'beads'], ['hadith', 'Hadith', 'quote'], ['topics', 'Topics', 'tag']];
-const UNDER = { edit: 'adhkar', mine: 'adhkar', set: 'adhkar', memorise: 'quran', juz: 'quran', learn: 'today', sunnah: 'today', loved: 'adhkar', saved: '', settings: '', about: '', install: '' };
+const UNDER = { edit: 'adhkar', mine: 'adhkar', set: 'adhkar', memorise: 'quran', juz: 'quran', learn: 'today', sunnah: 'today', loved: 'adhkar', calendar: 'today', saved: '', settings: '', about: '', install: '' };
 const scrolls = {};
 let current = null;
 function route(fresh = true) {
@@ -757,6 +761,7 @@ function route(fresh = true) {
   else if (page === 'hadith') el = y ? pageChapter(x, +y, z === undefined ? 0 : +z) : x ? pageBook(x) : pageHadith();
   else if (page === 'topics') el = x ? pageTopic(x) : pageTopics();
   else if (page === 'set') el = pageSet(x, y);
+  else if (page === 'calendar') el = pageCalendar(x);
   else if (page === 'loved') el = pageLoved();
   else if (page === 'sunnah') el = x ? pageAct(x) : pageSunnah();
   else if (page === 'learn') el = x ? pageSection(x, y === undefined ? null : +y) : pageLearn();

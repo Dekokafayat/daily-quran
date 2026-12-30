@@ -2,19 +2,13 @@
 // A website cannot ring while it is closed, so the calendar does the ringing.
 import { h, icon, btn, toast, session, S, save, library, topBar, route } from './app.js';
 import { hadithInline } from './library.js';
+import { hijri } from './calendar.js';
 
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const add = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const dow = (d) => new Date(d + 'T12:00:00Z').getUTCDay();
 const nice = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const clock = (t) => { const [a, b] = t.split(':').map(Number); return `${a % 12 || 12}${b ? ':' + String(b).padStart(2, '0') : ''}${a < 12 ? 'am' : 'pm'}`; };
-let islamic;
-// Umm al-Qura calendar, shifted by the day or two that local moon sighting can differ.
-function hijri(date) {
-  islamic ||= new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', month: 'numeric', day: 'numeric' });
-  const p = Object.fromEntries(islamic.formatToParts(new Date(add(date, -S.moon) + 'T12:00:00Z')).map((x) => [x.type, x.value]));
-  return [+p.month, +p.day];
-}
 const act = (id) => library.sunnah.find((x) => x.id === id);
 const full = (x) => ({ ...(act(x.id) || { id: x.id, title: x.title, how: '', h: [] }), ...x });
 const mine = () => S.habits.map(full);
@@ -61,9 +55,9 @@ export function calendar(list) {
   return [...L, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
 }
 const rule = (x) => (x.days.length === 7 ? 'FREQ=DAILY' : 'FREQ=WEEKLY;BYDAY=' + x.days.map((d) => BY[(d + (x.eve ? 6 : 0)) % 7]).join(','));
-function download(list) {
+export function download(list, file) {
   const u = URL.createObjectURL(new Blob([calendar(list)], { type: 'text/calendar' }));
-  h('a', { href: u, download: list.length === 1 ? `sunnah-${list[0].id}.ics` : 'sunnah-reminders.ics' }).click();
+  h('a', { href: u, download: file || (list.length === 1 ? `sunnah-${list[0].id}.ics` : 'sunnah-reminders.ics') }).click();
   setTimeout(() => URL.revokeObjectURL(u), 60000);
   toast('Open the downloaded file and choose your calendar.');
 }

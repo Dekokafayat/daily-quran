@@ -45,6 +45,7 @@ for (const s of salah) for (const p of s.steps || []) { (p.refs || []).forEach((
 for (const x of JSON.parse(read('sunnah.json'))) { assert.ok(x.title && x.how && /^\d\d:\d\d$/.test(x.time) && (x.days || x.hijri) && x.h.length, x.id); x.h.forEach((y) => hits(y, y[5])); }
 console.log(`${total} hadiths in ${books.length} books; ${occ.length} occasions, ${themes.length} topics; every link checked.`);
 console.log('114 surahs, 6236 verses, Arabic and English complete;', ad.mine.length, 'adhkar and', ad.pool.length, '"give me one" texts, all with sources.');
+for (const e of JSON.parse(read('calendar.json'))) { assert.ok(e.title && e.text && e.refs.length && e.on.every(([m, d]) => m >= 1 && m <= 12 && d >= 1 && d <= 30), e.id); e.refs.forEach((r) => hits(r)); }
 // The duas for those who have passed, and the recordings.
 const lv = JSON.parse(read('loved.json')), au = JSON.parse(read('audio.json')), every = new Set(['loved-m', 'loved-f', ...all.map((d) => d.id), ...[...ad.mine, ...ad.pool].map((d) => d.id)]);
 for (const x of lv.do) hits(x[2], x[2][5]); lv.quran.forEach(([q]) => verse(q));

@@ -224,3 +224,15 @@ main:focus-visible{outline:0}
 .wide{width:100%;justify-content:center}
 .lovedform{margin-top:16px}.lovedform .row{margin-top:10px}.lovedform select{width:auto;flex:1}.lovedform .soft{margin-top:10px}
 .chips{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}.chips li{background:var(--tint);border-radius:14px;padding:0 0 0 14px;display:flex;align-items:center;font-weight:550}
+.hijri{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-weight:600;text-decoration:none}.hijri svg{width:18px;height:18px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;text-align:center;margin:18px -10px 0}.monthbar .ar{text-align:center;font-size:24px;line-height:1.9}.monthbar h2{margin:0}
+.sacred{text-align:center;color:var(--soft)}.sacred .refs a{margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}.cal .wd{text-align:center;font-size:14px;color:var(--soft);padding:4px 0}
+.cal button{position:relative;min-height:58px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:4px 0;color:var(--ink)}
+.cal b{font-size:19px;font-weight:600}.cal small{font-size:12.5px;color:var(--soft);white-space:nowrap}
+.cal .wh,.key .wh::before{background:var(--tint)}.cal .ev{box-shadow:inset 0 0 0 2px var(--gold,#D4A84B)}
+.cal .now{background:var(--sky);color:#0B2A5B}.cal .now small{color:#0B2A5B}.cal button[aria-pressed=true]{background:#0B2A5B;color:#fff}.cal button[aria-pressed=true] small{color:#CFE3FF}
+:root[data-theme=dark] .cal button[aria-pressed=true]{background:#E6F0FF;color:#0B2A5B}:root[data-theme=dark] .cal button[aria-pressed=true] small{color:#0B2A5B}
+.key{display:flex;gap:18px;justify-content:center;margin-top:12px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:5px;margin-right:7px;vertical-align:-2px}.key .ev::before{box-shadow:inset 0 0 0 2px #D4A84B}
+.daybox{background:var(--tint);border-radius:18px;padding:18px;margin-top:18px}.daybox .btn.light{background:var(--bg)}
+.comingup{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 0;min-height:60px}
