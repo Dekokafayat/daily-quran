@@ -1,5 +1,5 @@
 // Adhkar sets, duas by occasion, the hadith books and the topics.
-import { h, icon, iconBtn, btn, toast, session, S, save, library, name, href, arabicEl, latinEl, englishEl, quranRange, dhikrBody, dhikrTags, counter, counts, mine, forPeriod, editable, period, playBtn, markBtn, gear, topBar, route, get, plain, plainAr, basmalaOf } from './app.js';
+import { h, icon, iconBtn, btn, toast, session, S, save, library, name, href, arabicEl, latinEl, englishEl, quranRange, dhikrBody, dhikrTags, listenAll, counter, counts, mine, forPeriod, editable, period, playBtn, markBtn, gear, topBar, route, get, plain, plainAr, basmalaOf } from './app.js';
 
 /* ---------- adhkar ---------- */
 const occasions = () => library.occasions.flatMap((g) => g.sets);
@@ -20,6 +20,7 @@ export function pageHub() {
     h('a', { class: 'hero', href: '#/mine' }, h('span', { class: 'grow' }, h('b', {}, 'My daily set'), h('span', {}, `${p === 'm' ? 'Morning' : 'Evening'} · ${done} of ${items.length} done`)), icon('next')),
     h('h2', { class: 'gap' }, 'Sets'),
     h('ul', { class: 'list' }, library.sets.map((s) => { const x = findSet(s.id); return row('#/set/' + s.id, s.title, `${x.items.length} to read`); })),
+    h('ul', { class: 'list' }, row('#/loved', 'For those who have passed away', 'Duas to say for them every day')),
     h('h2', { class: 'gap' }, 'Duas for every occasion'),
     h('input', { type: 'search', class: 'search', placeholder: 'Travel, debt, sleep…', 'aria-label': 'Search duas', autocomplete: 'off', value: duaQuery, oninput: (e) => { duaQuery = e.target.value; draw(); } }), out);
 }
@@ -43,7 +44,7 @@ export function pageSet(id, at) {
   const items = time === 'e' ? set.evening : set.items;
   const seg = time && h('div', { class: 'seg', role: 'group', 'aria-label': 'Time of day' }, [['m', 'Morning'], ['e', 'Evening']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === time), onclick: () => { half = k; route(false); } }, l)));
   const counted = items.filter((d) => !d.note && (!occasion || d.count > 1));
-  const page = h('div', {}, topBar(set.title, '#/adhkar', 'All adhkar'), h('div', { class: 'page' }, set.about && h('p', { class: 'soft' }, set.about), seg,
+  const page = h('div', {}, topBar(set.title, '#/adhkar', 'All adhkar'), h('div', { class: 'page' }, set.about && h('p', { class: 'soft' }, set.about), seg, listenAll(items),
     items.map((d, i) => h('article', { class: 'dhikr', id: 'd-' + d.id }, (d.title !== set.title || items.length > 1) && h('h2', {}, d.title !== set.title ? d.title : `${i + 1} of ${items.length}`), dhikrTags(d), dhikrBody(d), counted.includes(d) && counter(d, p), !d.note && h('div', { class: 'under' }, addBtn(d)))),
     counted.length > 0 && h('p', { class: 'pad1' }, btn('Start this set again', () => { const c = counts(p), old = { ...c }; for (const d of counted) delete c[d.id]; save(); route(false); scrollTo(0, 0); toast('Counters back to 0.', 'Undo', () => { Object.assign(counts(p), old); save(); route(false); }); }, 'btn light'))));
   page.after_ = () => { if (at) document.getElementById('d-' + at)?.scrollIntoView(); };

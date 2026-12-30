@@ -220,3 +220,7 @@ main:focus-visible{outline:0}
 .plan .btn.light,.score .btn.light{background:var(--bg)}
 .steps{margin:12px 0 0;padding-left:24px}.steps li{padding:5px 0 5px 4px}
 .sil{opacity:.55}.gloss>.tl{margin-bottom:8px}.dhikr div+.tl,.dhikr-one div+.tl{margin-top:18px}
+.hear{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:2px 0 12px}.hear .btn{min-height:44px;padding:8px 16px 8px 10px;color:var(--ink)}.hear small{flex:1 1 160px}
+.wide{width:100%;justify-content:center}
+.lovedform{margin-top:16px}.lovedform .row{margin-top:10px}.lovedform select{width:auto;flex:1}.lovedform .soft{margin-top:10px}
+.chips{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}.chips li{background:var(--tint);border-radius:14px;padding:0 0 0 14px;display:flex;align-items:center;font-weight:550}

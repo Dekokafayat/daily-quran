@@ -45,4 +45,11 @@ for (const s of salah) for (const p of s.steps || []) { (p.refs || []).forEach((
 for (const x of JSON.parse(read('sunnah.json'))) { assert.ok(x.title && x.how && /^\d\d:\d\d$/.test(x.time) && (x.days || x.hijri) && x.h.length, x.id); x.h.forEach((y) => hits(y, y[5])); }
 console.log(`${total} hadiths in ${books.length} books; ${occ.length} occasions, ${themes.length} topics; every link checked.`);
 console.log('114 surahs, 6236 verses, Arabic and English complete;', ad.mine.length, 'adhkar and', ad.pool.length, '"give me one" texts, all with sources.');
+// The duas for those who have passed, and the recordings.
+const lv = JSON.parse(read('loved.json')), au = JSON.parse(read('audio.json')), every = new Set(['loved-m', 'loved-f', ...all.map((d) => d.id), ...[...ad.mine, ...ad.pool].map((d) => d.id)]);
+for (const x of lv.do) hits(x[2], x[2][5]); lv.quran.forEach(([q]) => verse(q));
+const bare = (t) => t.replace(/هَا(?=[ ،]|$)|(?<!الل)ه[ُِْ]?(?=[ ،]|$)/g, '#'); // her wording differs from his only in the endings
+assert.equal(bare(lv.m.ar), bare(lv.f.ar)); assert.equal(lv.m.ar, all.find((d) => d.id === 'h156').ar);
+for (const [k, c] of Object.entries(au.clips)) assert.ok(every.has(k) && (c[0] === 'h' ? /^\d{1,3}$/ : /^\d\d[ab]?$/).test(c[1]) && (!c[2] || au.notes[c[2]]), 'recording ' + k);
+console.log(`${Object.keys(au.clips).length} duas have a recording.`);
 for (const f of ['quran-uthmani.txt', 'quran-search.txt', 'quran-en.json', 'adhkar.json']) console.log(createHash('sha256').update(read(f)).digest('hex').slice(0, 16), f);

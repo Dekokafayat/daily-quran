@@ -11,7 +11,7 @@ A small, calm website for daily Quran reading, adhkar, hadith, memorising and le
 - `voice/`, `js/vendor/tilawa.js`: the Tilawa listener (MIT) and ONNX Runtime (MIT). They run in the browser, so recitation is never uploaded. The bundle is `@tilawa/core/web` built with esbuild.
 - `js/install.js`: home-screen install steps, sharing, and the update notice.
 - `js/art.js`: the drawings in the prayer guide.
-- Audio streams from EveryAyah and QuranicAudio. Nothing is stored here.
+- Audio streams from EveryAyah, QuranicAudio, the Islamic Pro azkar collection on GitHub and the Internet Archive. `data/audio.json` says which recording belongs to which dua. Nothing is stored here.
 
 All sources, licences and checks are described on the site's About page.
 

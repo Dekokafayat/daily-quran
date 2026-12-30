@@ -1,6 +1,7 @@
 // Daily Quran. Plain JavaScript, no build step, no tracking. Saved data stays in localStorage.
 import { pageHub, pageSet, pageHadith, pageBook, pageChapter, pageTopics, pageTopic, hadithRow } from './library.js';
 import { pageSunnah, pageAct, sunnahToday } from './sunnah.js';
+import { pageLoved, lovedCard } from './loved.js';
 import { pageLearn, pageSection } from './salah.js';
 import { readable } from './translit.js';
 import { pageInstall, installCard, installed, keepFresh } from './install.js';
@@ -35,6 +36,7 @@ const ICONS = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   tag: '<path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.500 8.500h.01" stroke-width="3"/>', quote: '<path d="M5 4h14v12h-8l-4 4v-4H5zM9 8.500h6M9 12h4"/>',
   eye: '<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.500"/>',
+  heart: '<path d="M12 20S4 15 4 9a4.200 4.200 0 0 1 8-2 4.200 4.200 0 0 1 8 2c0 6-8 11-8 11z"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M12 7.500v6M9.500 11l2.500 2.500 2.500-2.500M11 18h2"/>', moon: '<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500z"/>',
   edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
 };
@@ -72,7 +74,7 @@ function session() {
 }
 
 /* ---------- saved state ---------- */
-const DEFAULTS = { v: 2, theme: 'auto', ar: 32, en: 18, translit: true, keep: true, bookmarks: [], last: null, daily: { s: 1, a: 1, done: null }, adhkar: null, counts: { day: '', m: {}, e: {} }, backup: null, hadith: [], place: null, memo: [], figure: 'w', learn: {}, juz: {}, habits: [], did: { day: '', ids: [] }, moon: 0, here: false, noinstall: false };
+const DEFAULTS = { v: 2, theme: 'auto', ar: 32, en: 18, translit: true, keep: true, bookmarks: [], last: null, daily: { s: 1, a: 1, done: null }, adhkar: null, counts: { day: '', m: {}, e: {} }, backup: null, hadith: [], place: null, memo: [], figure: 'w', learn: {}, juz: {}, habits: [], loved: [], did: { day: '', ids: [] }, moon: 0, here: false, noinstall: false };
 const clone = (x) => JSON.parse(JSON.stringify(x));
 let surahs = [];
 const isRef = (r) => r && Number.isInteger(r.s) && Number.isInteger(r.a) && r.s >= 1 && r.s <= 114 && r.a >= 1 && r.a <= surahs[r.s - 1][4];
@@ -126,6 +128,7 @@ function sanitise(x) {
     o.habits.push(n);
   }
   if (x.did && isDate(x.did.day) && Array.isArray(x.did.ids)) o.did = { day: x.did.day, ids: x.did.ids.filter((k) => typeof k === 'string').slice(0, 200) };
+  if (Array.isArray(x.loved)) for (const z of x.loved.slice(0, 30)) if (z && str(z.n, 60)?.trim()) o.loved.push({ n: str(z.n, 60).trim(), g: z.g === 'm' ? 'm' : 'f' });
   if ([-1, 0, 1].includes(x.moon)) o.moon = x.moon;
   if (x.figure === 'm') o.figure = 'm';
   o.here = x.here === true; o.noinstall = x.noinstall === true;
@@ -141,7 +144,7 @@ function save() {
 const FIELDS = ['title', 'ar', 'translit', 'meaning', 'source'];
 let Q = [], E = [], L = [], searchText = [], base = {}, original = [], pool = [], meta = {};
 let juz = []; // [surah, verse] where each of the 30 parts begins
-let library = { sets: [], occasions: [], themes: [], salah: [], sunnah: [] };
+let library = { sets: [], occasions: [], themes: [], salah: [], sunnah: [], loved: null, audio: { notes: {}, clips: {} } };
 const basmalaOf = (s, a) => (a === 1 && s !== 1 && s !== 9 ? Q[s][a].split(' ').slice(0, 4).join(' ') : '');
 const arabic = (s, a) => (basmalaOf(s, a) ? Q[s][a].split(' ').slice(4).join(' ') : Q[s][a]);
 function parseVerses(text) {
@@ -158,11 +161,11 @@ async function get(url, type) {
   return r[type]();
 }
 async function loadData() {
-  const [su, ar, en, ad, se, sets, themes, salah, jz, sunnah, tl] = await Promise.all([get('data/surahs.json', 'json'), get('data/quran-uthmani.txt', 'text'), get('data/quran-en.json', 'json'), get('data/adhkar.json', 'json'), get('data/quran-search.txt', 'text'), get('data/sets.json', 'json'), get('data/themes.json', 'json'), get('data/salah.json', 'json'), get('data/juz.json', 'json'), get('data/sunnah.json', 'json'), get('data/quran-translit.txt', 'text')]);
+  const [su, ar, en, ad, se, sets, themes, salah, jz, sunnah, tl, loved, clips] = await Promise.all([get('data/surahs.json', 'json'), get('data/quran-uthmani.txt', 'text'), get('data/quran-en.json', 'json'), get('data/adhkar.json', 'json'), get('data/quran-search.txt', 'text'), get('data/sets.json', 'json'), get('data/themes.json', 'json'), get('data/salah.json', 'json'), get('data/juz.json', 'json'), get('data/sunnah.json', 'json'), get('data/quran-translit.txt', 'text'), get('data/loved.json', 'json'), get('data/audio.json', 'json')]);
   juz = jz;
   surahs = su; Q = parseVerses(ar); L = parseVerses(tl); E = [null, ...en.surahs.map((s) => [null, ...s])];
   meta = en; pool = ad.pool; original = ad.mine;
-  library = { ...sets, themes, salah, sunnah };
+  library = { ...sets, themes, salah, sunnah, loved, audio: clips };
   // Every dhikr on the site can be added to her set, so all of them are known by id.
   const all = [...sets.occasions.flatMap((g) => g.sets), ...sets.sets].flatMap((x) => [...(x.items || []), ...(x.evening || [])]);
   base = Object.fromEntries([...all, ...pool, ...original].map((d) => [d.id, d]));
@@ -243,6 +246,23 @@ function counts(p) {
 let chosen = null; // a period she switched to by hand; forgotten when the time of day changes
 const period = () => { const p = session().period; if (chosen && chosen.from !== p) chosen = null; return chosen ? chosen.p : p; };
 
+// The recording of a dua, or the verses of a dhikr from the Quran, as a list the player goes through.
+const HISN = 'https://raw.githubusercontent.com/YousefAsalya/Islamic-Pro-azkar-API/d793023e3b69c91674023f692425950c8ebbb64d/audio/';
+const ARCHIVE = ['https://ia801801.us.archive.org/5/items/qidmatsurat', 'https://archive.org/download/qidmatsurat'];
+function partsOf(d) {
+  const own = d.custom || (d.ar && base[d.id] && d.ar !== base[d.id].ar); // her own words have no recording
+  const clip = !own && library.audio.clips[d.id], at = { n: d.id, title: d.title };
+  if (clip) return [{ ...at, by: clip[0] === 'h' ? 'Hamad al-Durayhim' : 'al-Ma’thurat', urls: clip[0] === 'h' ? [`${HISN}${clip[1]}.mp3`] : ARCHIVE.map((u) => `${u}/matsurat_ogg/Matsurat_${clip[1]}.mp3`) }];
+  if (!d.quran || d.ar || !d.id) return [];
+  const { s, a, b } = quranRange(d.quran), out = d.basmala ? [[1, 1]] : [];
+  for (let i = a; i <= b; i++) out.push([s, i]);
+  return out.map(([x, y]) => ({ ...at, by: 'Mishary Alafasy', urls: [urlOf({ s: x, a: y })] }));
+}
+function listenBtn(d) {
+  const q = partsOf(d), note = library.audio.notes[library.audio.clips[d.id]?.[2]];
+  return q.length > 0 && h('div', { class: 'hear' }, h('button', { type: 'button', class: 'btn light small', 'data-dua': d.id, onclick: () => playDuas(q, d.id) }, icon('play'), h('span', {}, 'Listen')), note && h('small', { class: 'soft' }, note));
+}
+const listenAll = (items) => { const q = items.flatMap(partsOf); return new Set(q.map((x) => x.n)).size > 1 && h('p', { class: 'pad1' }, h('button', { type: 'button', class: 'btn', onclick: () => playDuas(q, null) }, icon('play'), 'Listen to all of it')); };
 function dhikrBody(d) {
   const out = [];
   if (d.how) out.push(h('p', { class: 'how' }, d.how));
@@ -251,12 +271,12 @@ function dhikrBody(d) {
     if (d.basmala) out.push(h('p', { class: 'ar basmala', lang: 'ar', dir: 'rtl' }, Q[1][1]));
     const ar = h('p', { class: 'ar', lang: 'ar', dir: 'rtl' });
     for (let i = a; i <= b; i++) ar.append(...arabicText(s, i), ' ');
-    out.push(ar);
+    out.push(ar, listenBtn(d));
     const own = d.translit && !(/^q\d/.test(d.id) && d.translit === base[d.id]?.translit); // those were Tanzil's, without its marks
     if (own && S.translit) out.push(h('p', { class: 'tl' }, d.translit));
     if (d.meaning) { if (!own) for (let i = a; i <= b; i++) out.push(latinEl(s, i) || ''); out.push(h('p', { class: 'en' }, d.meaning)); } else for (let i = a; i <= b; i++) out.push((!own && latinEl(s, i)) || '', englishEl(s, i));
   } else {
-    if (d.ar) out.push(h('p', { class: 'ar', lang: 'ar', dir: 'rtl' }, d.ar));
+    if (d.ar) out.push(h('p', { class: 'ar', lang: 'ar', dir: 'rtl' }, d.ar), listenBtn(d));
     if (d.translit && S.translit) out.push(h('p', { class: 'tl' }, d.translit));
     out.push(d.meaning ? h('p', { class: 'en' }, d.meaning) : h('p', { class: 'src' }, d.custom ? 'No meaning added.' : 'Meaning: left out, because no published translation could be verified. You can add one with Edit my set.'));
   }
@@ -293,7 +313,7 @@ function counter(d, p) {
 const audio = new Audio(); audio.preload = 'none';
 let track = null;
 const pad = (n) => String(n).padStart(3, '0');
-const urlOf = (t) => (t.pre ? 'https://everyayah.com/data/Alafasy_128kbps/001001.mp3' : t.a ? `https://everyayah.com/data/Alafasy_128kbps/${pad(t.s)}${pad(t.a)}.mp3` : `https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee/${pad(t.s)}.mp3`);
+const urlOf = (t) => (t.q ? t.q[t.i].urls[t.try] : t.pre ? 'https://everyayah.com/data/Alafasy_128kbps/001001.mp3' : t.a ? `https://everyayah.com/data/Alafasy_128kbps/${pad(t.s)}${pad(t.a)}.mp3` : `https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee/${pad(t.s)}.mp3`);
 let loop = null; // { a, b, left } while a passage repeats
 let ahead = null; // the next verse, fetched early so there is no gap
 // Where the recitation may run on: a surah or juz page carries on, today's passage stops at its end, elsewhere it is one verse.
@@ -305,7 +325,21 @@ function play(s, a, keepLoop) {
 }
 function begin(t) {
   track = t; audio.src = urlOf(t); start();
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: name(t.s) + (t.a ? ` ${t.s}:${t.a}` : ''), artist: 'Mishary Alafasy' });
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.q ? t.q[t.i].title : name(t.s) + (t.a ? ` ${t.s}:${t.a}` : ''), artist: t.q ? t.q[t.i].by : 'Mishary Alafasy' });
+}
+function playDuas(q, id) { // one dua, or a whole set when id is null
+  const now = track?.q?.[track.i].n;
+  if (id && now === id && !audio.error) { if (audio.paused) start(); else audio.pause(); return; }
+  loop = null; begin({ q, i: 0, try: 0, all: !id }); if (!id) toDua();
+}
+const toDua = () => document.getElementById('d-' + track.q[track.i].n)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+function moveDua(i) { const from = track.q[track.i].n; begin({ ...track, i, try: 0 }); if (track.all && track.q[i].n !== from) toDua(); }
+function stepDua(d) { // to the start of the next or the previous dua
+  const { q } = track, now = q[track.i].n; let i = track.i;
+  while (q[i]?.n === now) i += d;
+  if (!q[i]) return;
+  while (d < 0 && q[i - 1]?.n === q[i].n) i--;
+  moveDua(i);
 }
 function following(t) {
   if (!t?.a || !t.run) return null;
@@ -325,6 +359,7 @@ function start() {
   drawPlayer();
 }
 function step(d) {
+  if (track?.q) return stepDua(d);
   if (!track?.a) return;
   const a = track.a + d;
   if (a < 1 || a > surahs[track.s - 1][4]) return;
@@ -333,6 +368,7 @@ function step(d) {
 function playLoop(s, a, b, times) { if (track && track.s === s && track.a === a) { track = null; } play(s, a); loop = { a, b, left: times - 1 }; drawPlayer(); }
 function stop() { loop = null; audio.pause(); audio.removeAttribute('src'); track = null; drawPlayer(); }
 audio.addEventListener('ended', () => {
+  if (track?.q) { if (track.i + 1 < track.q.length) moveDua(track.i + 1); else { track.i = track.try = 0; track.all = false; drawPlayer(); } return; }
   if (loop && track?.a) {
     if (track.a < loop.b) return play(track.s, track.a + 1, true);
     if (loop.left > 0) { loop.left--; const t = track; if (loop.a === loop.b) return start(); return play(t.s, loop.a, true); }
@@ -342,8 +378,8 @@ audio.addEventListener('ended', () => {
   if (!next) return drawPlayer();
   const moved = !track.pre; begin(next); if (moved) follow(next.s, next.a);
 });
-audio.addEventListener('error', () => { if (!track) return; stop(); toast(navigator.onLine ? 'The recitation did not load. Please try again.' : 'Audio needs the internet. The text still works offline.'); });
-audio.addEventListener('playing', () => { const n = !loop && following(track); if (n) { ahead = new Audio(); ahead.preload = 'auto'; ahead.src = urlOf(n); } });
+audio.addEventListener('error', () => { if (!track) return; if (track.q?.[track.i].urls[track.try + 1] && navigator.onLine) return begin({ ...track, try: track.try + 1 }); stop(); toast(navigator.onLine ? 'The recitation did not load. Please try again.' : 'Audio needs the internet. The text still works offline.'); });
+audio.addEventListener('playing', () => { const n = track?.q ? track.q[track.i + 1] && { ...track, i: track.i + 1, try: 0 } : !loop && following(track); if (n) { ahead = new Audio(); ahead.preload = 'auto'; ahead.src = urlOf(n); } });
 for (const e of ['play', 'playing', 'pause', 'waiting']) audio.addEventListener(e, () => drawPlayer());
 if ('mediaSession' in navigator) {
   navigator.mediaSession.setActionHandler('play', start); navigator.mediaSession.setActionHandler('pause', () => audio.pause());
@@ -354,13 +390,24 @@ function drawPlayer() {
   el.hidden = !track; document.body.classList.toggle('playing', !!track);
   const on = track && !audio.paused;
   document.querySelectorAll('[data-play]').forEach((b) => {
-    const me = track && b.dataset.play === `${track.s}:${track.a || ''}`;
+    const me = track && !track.q && b.dataset.play === `${track.s}:${track.a || ''}`;
     b.querySelector('svg').replaceWith(icon(me && on ? 'pause' : 'play'));
     b.closest('.verse')?.classList.toggle('now', !!me);
     const l = b.querySelector('span'); if (l) l.textContent = me && on ? 'Pause' : 'Play surah';
     b.setAttribute('aria-label', (me && on ? 'Pause ' : 'Play ') + (b.dataset.play.endsWith(':') ? 'surah ' + name(+b.dataset.play.split(':')[0]) : 'verse ' + b.dataset.play));
   });
+  document.querySelectorAll('[data-dua]').forEach((b) => {
+    const me = track?.q?.[track.i].n === b.dataset.dua && on;
+    b.querySelector('svg').replaceWith(icon(me ? 'pause' : 'play')); b.querySelector('span').textContent = me ? 'Pause' : 'Listen';
+  });
   if (!track) return;
+  if (track.q) {
+    const { q, i, all } = track;
+    return el.replaceChildren(...[iconBtn(on ? 'pause' : 'play', on ? 'Pause' : 'Play', () => (on ? audio.pause() : audio.ended ? begin({ ...track }) : start())),
+      h('div', { class: 'grow' }, q[i].title, h('small', {}, on && audio.readyState < 3 ? 'Loading…' : q[i].by)),
+      all && iconBtn('back', 'Previous', () => step(-1), { disabled: q[i].n === q[0].n }), all && iconBtn('next', 'Next', () => step(1), { disabled: q[i].n === q.at(-1).n }),
+      iconBtn('close', 'Close player', stop)].filter(Boolean));
+  }
   el.replaceChildren(...[
     iconBtn(on ? 'pause' : 'play', on ? 'Pause' : 'Play', () => (on ? audio.pause() : start())),
     h('div', { class: 'grow' }, track.a ? `Verse ${track.s}:${track.a}` : name(track.s), h('small', {}, on && audio.readyState < 3 ? 'Loading…' : loop ? (loop.left ? `${loop.left} more after this` : 'Last time') : track.a ? 'Alafasy' : 'Mishary Alafasy')),
@@ -424,7 +471,7 @@ function pageToday() {
         tile('#/memorise', 'mic', 'Memorise', dueCount() ? `${dueCount()} ready to revise` : 'Recite and get a score'),
         tile('#/learn', 'beads', 'Learn to pray', 'Wudu to salam'),
         tile('#/juz', 'book', 'Juz by juz', juzRead() ? `${juzRead()} of 30 read` : 'One a day in Ramadan')),
-      continueCard(), installCard()),
+      continueCard(), lovedCard(), installCard()),
     h('section', { class: 'block' },
       h('div', { class: 'head' }, h('div', {}, h('h2', {}, 'Today’s verses'), h('p', { class: 'soft' }, `${name(p.s)} ${p.s}:${p.a}${p.b > p.a ? '–' + p.b : ''}`)), h('button', { type: 'button', class: 'btn light', onclick: () => { stop(); S.keep = true; save(); play(p.s, p.a); } }, icon('play'), 'Listen')),
       h('div', { class: 'passage' },
@@ -552,7 +599,7 @@ function pageAdhkar(id) {
   const p = period();
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Time of day' }, [['m', 'Morning'], ['e', 'Evening']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === p), onclick: () => { chosen = { p: k, from: session().period }; route(false); } }, l)));
   const items = forPeriod(p);
-  const page = h('div', {}, topBar('My daily set', '#/adhkar', 'All adhkar'), h('div', { class: 'page' }, seg, h('p', { class: 'pad1 row' }, h('a', { class: 'btn light', href: '#/edit' }, 'Edit my set')),
+  const page = h('div', {}, topBar('My daily set', '#/adhkar', 'All adhkar'), h('div', { class: 'page' }, seg, h('p', { class: 'pad1 row' }, h('a', { class: 'btn light', href: '#/edit' }, 'Edit my set')), listenAll(items),
     items.length ? items.map((d) => h('article', { class: 'dhikr', id: 'd-' + d.id }, h('h2', {}, d.title), dhikrTags(d), dhikrBody(d), counter(d, p))) : h('p', { class: 'pad' }, 'Nothing here yet. Use Edit my set to add a dhikr.')));
   page.after_ = () => { if (id) document.getElementById('d-' + id)?.scrollIntoView(); };
   return page;
@@ -668,6 +715,10 @@ function pageAbout() {
         h('li', {}, 'Sayyidul Istighfar follows the wording of Bukhari 6306. The dataset had left out one word, “laka”, before “bidhanbi”.'),
         h('li', {}, 'The meaning of Bismilladhi la yadurru is from Tirmidhi 3388, because the dataset had mistranslated as-Samiʿ, the All-Hearing.'),
         h('li', {}, 'Transliteration of the whole Quran is from ', a('Tanzil', 'https://tanzil.net/trans/'), ', for non-commercial use. Its underlining is shown as marks (ā, ḥ, ṣ) and its silent letters are fainter. I compared its letters with the Arabic and corrected five typing slips: 2:119, 20:99, 26:119, 38:22 and 114:6.')),
+      h('h2', {}, 'Recordings of the duas'),
+      h('p', {}, 'Most are read by Hamad al-Durayhim, item by item from Hisn al-Muslim, and stream from the ', a('Islamic Pro azkar collection', 'https://github.com/YousefAsalya/Islamic-Pro-azkar-API'), ' on GitHub. The ones for al-Ma’thurat stream from the ', a('Internet Archive', 'https://archive.org/details/qidmatsurat'), ', which does not name the reciter. Neither page says who gave permission, so this site only plays them from there and keeps no copy. A computer turned each recording into text and compared it with the words here, but nobody has listened to them all. Some begin with a short introduction. A dua with no matching recording has no Listen button.'),
+      h('h2', {}, 'For those who have passed'),
+      h('p', {}, 'The long dua is Muslim 963, as printed in Hisn al-Muslim no. 156. The hadith is worded for a man. For a woman, this site changed only the ending of 14 words from “him” to “her”. No scholar has checked that version.'),
       h('h2', {}, 'Salatul Tunjina'),
       h('p', {}, 'This is a later salawat, not a hadith. Al-Sakhawi records it in al-Qawl al-Badiʿ from al-Fakihani, who heard it from Shaykh Musa al-Darir, who saw it in a dream. The Arabic was checked against a scan of the printed page (p. 415). The vowelled text and transliteration are from ', a('HadithAnswers', 'https://islamqa.org/hanafi/hadithanswers/154943/durud-tunjina/'), '. Other books carry slightly longer wordings. No published English translation could be verified, so the meaning is left out.'),
       h('h2', {}, 'Sets and duas'),
@@ -693,7 +744,7 @@ function pageAbout() {
 
 /* ---------- routing ---------- */
 const TABS = [['today', 'Today', 'today'], ['quran', 'Quran', 'book'], ['adhkar', 'Adhkar', 'beads'], ['hadith', 'Hadith', 'quote'], ['topics', 'Topics', 'tag']];
-const UNDER = { edit: 'adhkar', mine: 'adhkar', set: 'adhkar', memorise: 'quran', juz: 'quran', learn: 'today', sunnah: 'today', saved: '', settings: '', about: '', install: '' };
+const UNDER = { edit: 'adhkar', mine: 'adhkar', set: 'adhkar', memorise: 'quran', juz: 'quran', learn: 'today', sunnah: 'today', loved: 'adhkar', saved: '', settings: '', about: '', install: '' };
 const scrolls = {};
 let current = null;
 function route(fresh = true) {
@@ -706,6 +757,7 @@ function route(fresh = true) {
   else if (page === 'hadith') el = y ? pageChapter(x, +y, z === undefined ? 0 : +z) : x ? pageBook(x) : pageHadith();
   else if (page === 'topics') el = x ? pageTopic(x) : pageTopics();
   else if (page === 'set') el = pageSet(x, y);
+  else if (page === 'loved') el = pageLoved();
   else if (page === 'sunnah') el = x ? pageAct(x) : pageSunnah();
   else if (page === 'learn') el = x ? pageSection(x, y === undefined ? null : +y) : pageLearn();
   else if (page === 'memorise') el = isRef({ s: +x, a: +y }) && isRef({ s: +x, a: +z }) && +z >= +y ? pagePractice(+x, +y, +z) : pageMemorise();
@@ -747,4 +799,4 @@ function refresh() { // the day, or morning and evening, may have changed while 
   keepFresh();
 })();
 
-export { $, h, icon, iconBtn, btn, toast, session, S, save, surahs, library, name, num, href, arabic, arabicText, arabicEl, latinEl, englishEl, quranRange, dhikrBody, dhikrTags, refLinks, BOOKS, counter, counts, mine, forPeriod, editable, period, play, playLoop, stop, playBtn, markBtn, gear, topBar, verseRow, route, get, plain, plainAr, Q, isRef, basmalaOf, drawPlayer };
+export { $, h, icon, iconBtn, btn, toast, session, S, save, surahs, library, name, num, href, arabic, arabicText, arabicEl, latinEl, englishEl, quranRange, dhikrBody, dhikrTags, listenAll, refLinks, BOOKS, counter, counts, mine, forPeriod, editable, period, play, playLoop, stop, playBtn, markBtn, gear, topBar, verseRow, route, get, plain, plainAr, Q, isRef, basmalaOf, drawPlayer };
