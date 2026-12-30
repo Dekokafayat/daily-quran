@@ -1,4 +1,9 @@
 // Daily Quran. Plain JavaScript, no build step, no tracking. Saved data stays in localStorage.
+import { pageHub, pageSet, pageHadith, pageBook, pageChapter, pageTopics, pageTopic, hadithRow } from './library.js';
+import { pageSunnah, pageAct, sunnahToday } from './sunnah.js';
+import { pageLearn, pageSection } from './salah.js';
+import { pageMemorise, pagePractice, leavePractice, dueCount } from './memorise.js';
+
 const KEY = 'daily-quran';
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -25,6 +30,9 @@ const ICONS = {
   gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="M5 12.500l5 5 9-11"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  tag: '<path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.500 8.500h.01" stroke-width="3"/>', quote: '<path d="M5 4h14v12h-8l-4 4v-4H5zM9 8.500h6M9 12h4"/>',
+  eye: '<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.500"/>',
   edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
 };
 function icon(name) {
@@ -60,7 +68,7 @@ function session() {
 }
 
 /* ---------- saved state ---------- */
-const DEFAULTS = { v: 1, theme: 'auto', ar: 32, en: 18, translit: true, keep: false, bookmarks: [], last: null, daily: { s: 1, a: 1, done: null }, adhkar: null, counts: { day: '', m: {}, e: {} }, backup: null };
+const DEFAULTS = { v: 2, theme: 'auto', ar: 32, en: 18, translit: true, keep: true, bookmarks: [], last: null, daily: { s: 1, a: 1, done: null }, adhkar: null, counts: { day: '', m: {}, e: {} }, backup: null, hadith: [], place: null, memo: [], figure: 'w', learn: {}, juz: {}, habits: [], did: { day: '', ids: [] }, moon: 0 };
 const clone = (x) => JSON.parse(JSON.stringify(x));
 let surahs = [];
 const isRef = (r) => r && Number.isInteger(r.s) && Number.isInteger(r.a) && r.s >= 1 && r.s <= 114 && r.a >= 1 && r.a <= surahs[r.s - 1][4];
@@ -74,12 +82,13 @@ function sanitise(x) {
   if (!x || typeof x !== 'object') return o;
   if (['auto', 'light', 'dark'].includes(x.theme)) o.theme = x.theme;
   o.ar = clamp(x.ar, 24, 56, 32); o.en = clamp(x.en, 16, 28, 18);
-  o.translit = x.translit !== false; o.keep = x.keep === true;
+  o.translit = x.translit !== false; o.keep = x.v >= 2 ? x.keep !== false : true; // on by default since version 2
   if (Array.isArray(x.bookmarks)) {
     const seen = new Set();
     for (const b of x.bookmarks) if (isRef(b) && !seen.has(b.s + ':' + b.a)) { seen.add(b.s + ':' + b.a); o.bookmarks.push({ s: b.s, a: b.a }); }
   }
-  if (isRef(x.last)) o.last = { s: x.last.s, a: x.last.a };
+  if (isRef(x.last)) { o.last = { s: x.last.s, a: x.last.a }; if (Number.isInteger(x.last.j) && x.last.j >= 1 && x.last.j <= 30) o.last.j = x.last.j; }
+  if (x.juz && typeof x.juz === 'object') for (let j = 1; j <= 30; j++) if (isDate(x.juz[j])) o.juz[j] = x.juz[j];
   if (isRef(x.daily)) o.daily = { s: x.daily.s, a: x.daily.a, done: isDate(x.daily.done) ? x.daily.done : null };
   if (Array.isArray(x.adhkar)) {
     const ids = new Set(); o.adhkar = [];
@@ -99,6 +108,23 @@ function sanitise(x) {
     for (const p of ['m', 'e']) for (const [k, v] of Object.entries(x.counts[p] || {})) if (Number.isFinite(v)) o.counts[p][k] = clamp(v, 0, 1e6, 0);
   }
   if (isDate(x.backup)) o.backup = x.backup;
+  const spot = (z) => z && typeof z.b === 'string' && /^[a-z]{2,20}$/.test(z.b) && Number.isInteger(z.c) && z.c > 0 && z.c < 200 && Number.isInteger(z.i) && z.i >= 0 && z.i < 2000;
+  if (Array.isArray(x.hadith)) for (const z of x.hadith.slice(0, 2000)) if (spot(z) && !o.hadith.some((y) => y.b === z.b && y.c === z.c && y.i === z.i)) o.hadith.push({ b: z.b, c: z.c, i: z.i, r: str(z.r, 40) || '', t: str(z.t, 200) || '' });
+  if (spot(x.place)) o.place = { b: x.place.b, c: x.place.c, i: x.place.i };
+  if (Array.isArray(x.memo)) for (const z of x.memo.slice(0, 500)) if (isRef(z) && isRef({ s: z.s, a: z.b }) && z.b >= z.a && !o.memo.some((y) => y.s === z.s && y.a === z.a && y.b === z.b)) o.memo.push({ s: z.s, a: z.a, b: z.b, n: clamp(z.n, 0, 6, 0), next: isDate(z.next) ? z.next : null, last: isDate(z.last) ? z.last : null });
+  if (Array.isArray(x.habits)) for (const z of x.habits.slice(0, 100)) {
+    if (!z || typeof z.id !== 'string' || !/^[\w-]{1,40}$/.test(z.id) || o.habits.some((y) => y.id === z.id)) continue;
+    const a = library.sunnah.find((y) => y.id === z.id);
+    if (!a && !(z.id.startsWith('own-') && str(z.title, 80))) continue;
+    const n = { id: z.id, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(z.time) ? z.time : a?.time || '08:00' };
+    if (!a?.hijri) { n.days = [...new Set(Array.isArray(z.days) ? z.days : [])].filter((d) => Number.isInteger(d) && d >= 0 && d < 7).sort(); if (!n.days.length) n.days = a ? [...a.days] : [0, 1, 2, 3, 4, 5, 6]; }
+    if (!a) n.title = str(z.title, 80);
+    o.habits.push(n);
+  }
+  if (x.did && isDate(x.did.day) && Array.isArray(x.did.ids)) o.did = { day: x.did.day, ids: x.did.ids.filter((k) => typeof k === 'string').slice(0, 200) };
+  if ([-1, 0, 1].includes(x.moon)) o.moon = x.moon;
+  if (x.figure === 'm') o.figure = 'm';
+  if (x.learn && typeof x.learn === 'object') for (const k of ['ready', 'wudu', 'adhan', 'prayer', 'count', 'after']) if (Number.isInteger(x.learn[k])) o.learn[k] = clamp(x.learn[k], 0, 40, 0);
   return o;
 }
 let S;
@@ -109,6 +135,8 @@ function save() {
 /* ---------- Quran and adhkar data ---------- */
 const FIELDS = ['title', 'ar', 'translit', 'meaning', 'source'];
 let Q = [], E = [], searchText = [], base = {}, original = [], pool = [], meta = {};
+let juz = []; // [surah, verse] where each of the 30 parts begins
+let library = { sets: [], occasions: [], themes: [], salah: [], sunnah: [] };
 const basmalaOf = (s, a) => (a === 1 && s !== 1 && s !== 9 ? Q[s][a].split(' ').slice(0, 4).join(' ') : '');
 const arabic = (s, a) => (basmalaOf(s, a) ? Q[s][a].split(' ').slice(4).join(' ') : Q[s][a]);
 function parseVerses(text) {
@@ -125,10 +153,14 @@ async function get(url, type) {
   return r[type]();
 }
 async function loadData() {
-  const [su, ar, en, ad, se] = await Promise.all([get('data/surahs.json', 'json'), get('data/quran-uthmani.txt', 'text'), get('data/quran-en.json', 'json'), get('data/adhkar.json', 'json'), get('data/quran-search.txt', 'text')]);
+  const [su, ar, en, ad, se, sets, themes, salah, jz, sunnah] = await Promise.all([get('data/surahs.json', 'json'), get('data/quran-uthmani.txt', 'text'), get('data/quran-en.json', 'json'), get('data/adhkar.json', 'json'), get('data/quran-search.txt', 'text'), get('data/sets.json', 'json'), get('data/themes.json', 'json'), get('data/salah.json', 'json'), get('data/juz.json', 'json'), get('data/sunnah.json', 'json')]);
+  juz = jz;
   surahs = su; Q = parseVerses(ar); E = [null, ...en.surahs.map((s) => [null, ...s])];
   meta = en; pool = ad.pool; original = ad.mine;
-  base = Object.fromEntries(ad.mine.map((d) => [d.id, d]));
+  library = { ...sets, themes, salah, sunnah };
+  // Every dhikr on the site can be added to her set, so all of them are known by id.
+  const all = [...sets.occasions.flatMap((g) => g.sets), ...sets.sets].flatMap((x) => [...(x.items || []), ...(x.evening || [])]);
+  base = Object.fromEntries([...all, ...pool, ...original].map((d) => [d.id, d]));
   searchText = parseVerses(se);
   // Refuse to show an incomplete Quran.
   let n = 0;
@@ -188,14 +220,15 @@ function today() {
 }
 
 /* ---------- adhkar ---------- */
-const mine = () => (S.adhkar || original.map((d) => ({ id: d.id, when: 'b' }))).map((i) => {
+const starting = () => original.map((d) => ({ id: d.id, when: d.when || 'b' }));
+const mine = () => (S.adhkar || starting()).map((i) => {
   const d = { ...(base[i.id] || {}), ...i };
   d.custom = !base[i.id];
   d.edited = !d.custom && FIELDS.some((f) => i[f] !== undefined && i[f] !== (base[i.id][f] || ''));
   return d;
 });
 const forPeriod = (p) => mine().filter((d) => d.when === 'b' || d.when === p);
-const editable = () => (S.adhkar ||= original.map((d) => ({ id: d.id, when: 'b' })));
+const editable = () => (S.adhkar ||= starting());
 function counts(p) {
   const { day } = session();
   if (S.counts.day !== day) { S.counts = { day, m: {}, e: {} }; }
@@ -206,6 +239,7 @@ const period = () => { const p = session().period; if (chosen && chosen.from !==
 
 function dhikrBody(d) {
   const out = [];
+  if (d.how) out.push(h('p', { class: 'how' }, d.how));
   if (d.quran && !d.ar) {
     const { s, a, b } = quranRange(d.quran);
     if (d.basmala) out.push(h('p', { class: 'ar basmala', lang: 'ar', dir: 'rtl' }, Q[1][1]));
@@ -220,9 +254,12 @@ function dhikrBody(d) {
     if (d.translit && S.translit) out.push(h('p', { class: 'tl' }, d.translit));
     out.push(d.meaning ? h('p', { class: 'en' }, d.meaning) : h('p', { class: 'src' }, d.custom ? 'No meaning added.' : 'Meaning: left out, because no published translation could be verified. You can add one with Edit my set.'));
   }
-  out.push(h('p', { class: 'src' }, d.source ? 'Source: ' + d.source : 'No source added.'));
+  if (d.gloss) out.push(h('details', { class: 'gloss' }, h('summary', {}, 'Word meanings'), h('p', {}, d.gloss)));
+  out.push(h('p', { class: 'src' }, d.source ? 'Source: ' + d.source : d.refs ? '' : 'No source added.', refLinks(d.refs)));
   return out;
 }
+const BOOKS = { nawawi: 'Nawawi', qudsi: 'Hadith Qudsi', riyadussalihin: 'Riyad as-Salihin', bukhari: 'Bukhari', muslim: 'Muslim', abudawud: 'Abu Dawud', tirmidhi: 'Tirmidhi', nasai: 'Nasa’i', ibnmajah: 'Ibn Majah', malik: 'Muwatta', adab: 'al-Adab al-Mufrad', shamail: 'Shama’il', bulugh: 'Bulugh al-Maram' };
+const refLinks = (refs) => refs && h('span', { class: 'refs' }, refs.map(([b, c, i, r, g]) => h('a', { href: `#/hadith/${b}/${c}/${i}` }, `${BOOKS[b]} ${r}`, /^da'if/i.test(g) && ' (weak)')));
 function dhikrTags(d) {
   return [d.tag && h('p', { class: 'tag' }, d.tag), d.custom && h('p', { class: 'tag' }, 'Added by you'), d.edited && h('p', { class: 'tag' }, 'Edited by you')];
 }
@@ -250,11 +287,32 @@ function counter(d, p) {
 const audio = new Audio(); audio.preload = 'none';
 let track = null;
 const pad = (n) => String(n).padStart(3, '0');
-const urlOf = (t) => (t.a ? `https://everyayah.com/data/Alafasy_128kbps/${pad(t.s)}${pad(t.a)}.mp3` : `https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee/${pad(t.s)}.mp3`);
-function play(s, a) {
+const urlOf = (t) => (t.pre ? 'https://everyayah.com/data/Alafasy_128kbps/001001.mp3' : t.a ? `https://everyayah.com/data/Alafasy_128kbps/${pad(t.s)}${pad(t.a)}.mp3` : `https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee/${pad(t.s)}.mp3`);
+let loop = null; // { a, b, left } while a passage repeats
+let ahead = null; // the next verse, fetched early so there is no gap
+// Where the recitation may run on: a surah or juz page carries on, today's passage stops at its end, elsewhere it is one verse.
+const runsOn = () => /^#\/(quran|juz)\/\d/.test(location.hash) ? 'on' : /^(#\/today|)$/.test(location.hash) ? Math.max(0, ...[...document.querySelectorAll('.passage [data-play]')].map((b) => +b.dataset.play.split(':')[1])) : 0;
+function play(s, a, keepLoop) {
+  if (!keepLoop) loop = null;
   if (track && track.s === s && track.a === a && !audio.error) { if (audio.paused) start(); else audio.pause(); return; }
-  track = { s, a }; audio.src = urlOf(track); start();
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: name(s) + (a ? ` ${s}:${a}` : ''), artist: 'Mishary Alafasy' });
+  begin({ s, a, run: a ? runsOn() : 0 });
+}
+function begin(t) {
+  track = t; audio.src = urlOf(t); start();
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: name(t.s) + (t.a ? ` ${t.s}:${t.a}` : ''), artist: 'Mishary Alafasy' });
+}
+function following(t) {
+  if (!t?.a || !t.run) return null;
+  if (t.pre) return { ...t, pre: false };
+  if (!S.keep || t.a === t.run) return null;
+  if (t.a < surahs[t.s - 1][4]) return { ...t, a: t.a + 1 };
+  if (t.run !== 'on' || t.s === 114) return null;
+  return { s: t.s + 1, a: 1, run: 'on', pre: t.s + 1 !== 9 }; // the Bismillah comes first, except before at-Tawbah
+}
+function follow(s, a) {
+  const go = () => $(`#v${s}-${a}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (!$(`#v${s}-${a}`) && location.hash.startsWith(href(s - 1)) && a === 1 && $(`#v${s - 1}-1`)) { location.replace(href(s)); return; }
+  go();
 }
 function start() {
   audio.play().catch((e) => { if (e.name === 'NotAllowedError') toast('Tap play again to start the audio.'); });
@@ -264,12 +322,22 @@ function step(d) {
   if (!track?.a) return;
   const a = track.a + d;
   if (a < 1 || a > surahs[track.s - 1][4]) return;
-  play(track.s, a);
-  $(`#v${a}`)?.closest(`[data-s="${track.s}"]`) && $(`#v${a}`).scrollIntoView({ block: 'start', behavior: 'smooth' });
+  begin({ ...track, a, pre: false }); follow(track.s, a);
 }
-function stop() { audio.pause(); audio.removeAttribute('src'); track = null; drawPlayer(); }
-audio.addEventListener('ended', () => { if (track?.a && S.keep && track.a < surahs[track.s - 1][4]) step(1); else drawPlayer(); });
+function playLoop(s, a, b, times) { if (track && track.s === s && track.a === a) { track = null; } play(s, a); loop = { a, b, left: times - 1 }; drawPlayer(); }
+function stop() { loop = null; audio.pause(); audio.removeAttribute('src'); track = null; drawPlayer(); }
+audio.addEventListener('ended', () => {
+  if (loop && track?.a) {
+    if (track.a < loop.b) return play(track.s, track.a + 1, true);
+    if (loop.left > 0) { loop.left--; const t = track; if (loop.a === loop.b) return start(); return play(t.s, loop.a, true); }
+    loop = null; return drawPlayer();
+  }
+  const next = following(track);
+  if (!next) return drawPlayer();
+  const moved = !track.pre; begin(next); if (moved) follow(next.s, next.a);
+});
 audio.addEventListener('error', () => { if (!track) return; stop(); toast(navigator.onLine ? 'The recitation did not load. Please try again.' : 'Audio needs the internet. The text still works offline.'); });
+audio.addEventListener('playing', () => { const n = !loop && following(track); if (n) { ahead = new Audio(); ahead.preload = 'auto'; ahead.src = urlOf(n); } });
 for (const e of ['play', 'playing', 'pause', 'waiting']) audio.addEventListener(e, () => drawPlayer());
 if ('mediaSession' in navigator) {
   navigator.mediaSession.setActionHandler('play', start); navigator.mediaSession.setActionHandler('pause', () => audio.pause());
@@ -289,10 +357,10 @@ function drawPlayer() {
   if (!track) return;
   el.replaceChildren(...[
     iconBtn(on ? 'pause' : 'play', on ? 'Pause' : 'Play', () => (on ? audio.pause() : start())),
-    h('div', { class: 'grow' }, track.a ? `Verse ${track.s}:${track.a}` : name(track.s), h('small', {}, on && audio.readyState < 3 ? 'Loading…' : track.a ? 'Alafasy' : 'Mishary Alafasy')),
-    track.a && h('button', { type: 'button', class: 'keep', 'aria-pressed': String(S.keep), onclick: () => { S.keep = !S.keep; save(); drawPlayer(); } }, 'Keep going'),
-    track.a && iconBtn('back', 'Previous verse', () => step(-1), { disabled: track.a === 1 }),
-    track.a && iconBtn('next', 'Next verse', () => step(1), { disabled: track.a === surahs[track.s - 1][4] }),
+    h('div', { class: 'grow' }, track.a ? `Verse ${track.s}:${track.a}` : name(track.s), h('small', {}, on && audio.readyState < 3 ? 'Loading…' : loop ? (loop.left ? `${loop.left} more after this` : 'Last time') : track.a ? 'Alafasy' : 'Mishary Alafasy')),
+    track.run && !loop && h('button', { type: 'button', class: 'keep', 'aria-pressed': String(S.keep), onclick: () => { S.keep = !S.keep; save(); drawPlayer(); } }, 'Keep going'),
+    track.run && iconBtn('back', 'Previous verse', () => step(-1), { disabled: track.a === 1 }),
+    track.run && iconBtn('next', 'Next verse', () => step(1), { disabled: track.a === surahs[track.s - 1][4] }),
     iconBtn('close', 'Close player', stop)].filter(Boolean));
 }
 const playBtn = (s, a) => iconBtn('play', `Play verse ${s}:${a}`, () => play(s, a), { 'data-play': `${s}:${a}` });
@@ -316,11 +384,13 @@ const sky = (night) => {
   el.innerHTML = `${night ? '<path class="orb" d="M322 22a30 30 0 1 0 26 46 25 25 0 0 1-26-46z" fill="#D4A84B"/>' : '<circle class="orb" cx="306" cy="92" r="32" fill="#D4A84B"/>'}<path d="M-400 120C-300 70-200 110-100 100S60 74 150 96s170 26 250-4 200 20 400-10v100H-400z" fill="var(--hill2)"/><path d="M-400 150c120-30 260 0 400-14 90-9 150-14 220 4s120 10 180-4 260 24 400 4v40H-400z" fill="var(--bg)"/>`;
   return el;
 };
-const gear = () => h('a', { class: 'icon', href: '#/settings', 'aria-label': 'Settings' }, icon('gear'));
+const gear = () => h('span', { class: 'tools' }, h('a', { class: 'icon', href: '#/saved', 'aria-label': 'Saved' }, icon('mark')), h('a', { class: 'icon', href: '#/settings', 'aria-label': 'Settings' }, icon('gear')));
+const topBar = (title, back, label = 'Back') => h('div', { class: 'top' }, h('a', { class: 'icon', href: back, 'aria-label': label }, icon('back')), h('h1', {}, title), h('a', { class: 'icon', href: '#/settings', 'aria-label': 'Settings' }, icon('gear')));
 
 function continueCard() {
   if (!S.last) return null;
-  return h('a', { class: 'cont', href: href(S.last.s, S.last.a) }, icon('book'), h('span', { class: 'grow' }, h('b', {}, 'Continue where I stopped'), h('br'), h('span', { class: 'soft' }, `${name(S.last.s)}, verse ${S.last.a}`)), icon('next'));
+  const j = S.last.j;
+  return h('a', { class: 'cont', href: j ? `#/juz/${j}/${S.last.s}/${S.last.a}` : href(S.last.s, S.last.a) }, icon('book'), h('span', { class: 'grow' }, h('b', {}, 'Continue where I stopped'), h('br'), h('span', { class: 'soft' }, `${j ? `Juz ${j}: ` : ''}${name(S.last.s)}, verse ${S.last.a}`)), icon('next'));
 }
 
 let shown = null;
@@ -350,14 +420,19 @@ function pageToday() {
       isDone
         ? h('div', { class: 'row' }, h('p', { class: 'grow' }, 'Read for today. The next verses come tomorrow.'), btn('Read more now', () => { S.daily = { ...p.next, done: null }; save(); route(true); }, 'btn light'))
         : h('div', { class: 'row' }, btn('Done', () => { S.daily.done = session().date; save(); const y = scrollY; route(false); scrollTo(0, y); }), h('a', { class: 'btn light', href: href(p.s, p.a) }, 'Open in the Quran')),
-      continueCard()),
+      continueCard(),
+      juzRead() > 0 && juzRead() < 30 && S.last?.j !== nextJuz() && h('a', { class: 'cont', href: '#/juz/' + nextJuz() }, icon('book'), h('span', { class: 'grow' }, h('b', {}, `Next: Juz ${nextJuz()}`), h('br'), h('span', { class: 'soft' }, `${juzRead()} of 30 read`)), icon('next'))),
     h('section', { class: 'block' },
       h('h2', {}, per === 'm' ? 'Morning adhkar' : 'Evening adhkar'),
       h('ul', { class: 'list' }, items.map((d) => {
         const n = c[d.id] || 0, done = d.count ? n >= d.count : n > 0;
-        return h('li', {}, h('a', { href: '#/adhkar/' + d.id }, h('span', { class: 'grow' }, d.title), h('span', { class: 'count' + (done ? ' done' : '') }, d.count ? `${n} of ${d.count}` : String(n || 'any number'), done && icon('check'))));
+        return h('li', {}, h('a', { href: '#/mine/' + d.id }, h('span', { class: 'grow' }, d.title), h('span', { class: 'count' + (done ? ' done' : '') }, d.count ? `${n} of ${d.count}` : String(n || 'any number'), done && icon('check'))));
       })),
-      h('p', { class: 'pad0' }, h('a', { class: 'btn', href: '#/adhkar' }, 'Open adhkar'))),
+      h('p', { class: 'pad0' }, h('a', { class: 'btn', href: '#/mine' }, 'Start'), ' ', h('a', { class: 'btn light', href: '#/adhkar' }, 'More sets and duas'))),
+    sunnahToday(),
+    h('section', { class: 'block' }, h('h2', {}, 'Learn'), h('div', { class: 'two' },
+      h('a', { class: 'tile', href: '#/memorise' }, icon('mic'), h('b', {}, 'Memorise the Quran'), h('span', {}, dueCount() ? `${dueCount()} ready to revise` : 'Listen, hide the words, recite')),
+      h('a', { class: 'tile', href: '#/learn' }, icon('beads'), h('b', {}, 'Learn to pray'), h('span', {}, 'Wudu to salam, with pictures')))),
     h('section', { class: 'give' }, h('h2', {}, 'A dhikr or dua for now'), h('p', { class: 'soft' }, 'One at random, always with its source.'), h('p', { class: 'row' }, give), card),
   ];
 }
@@ -382,6 +457,34 @@ function search(q) {
 const surahRow = (c, n) => h('li', {}, h('a', { href: href(n) }, h('span', { class: 'num' }, n), h('span', { class: 'grow' }, h('b', {}, c[1]), h('br'), h('span', { class: 'soft small' }, `${c[2]} · ${c[4]} verses`)), h('span', { class: 'sura', lang: 'ar' }, c[0])));
 const verseRow = (s, a, extra) => h('li', { class: 'vr' }, h('div', { class: 'vbar' }, h('a', { class: 'n', href: href(s, a) }, `${name(s)} ${s}:${a}`), extra), h('a', { class: 'vt', href: href(s, a) }, h('p', { class: 'ar small-ar', lang: 'ar', dir: 'rtl' }, arabic(s, a)), h('p', { class: 'en' }, E[s][a][0].replace(/\[\d+\]/g, ''))));
 
+const juzEnd = (j) => (j === 30 ? [114, 6] : juz[j][1] > 1 ? [juz[j][0], juz[j][1] - 1] : [juz[j][0] - 1, surahs[juz[j][0] - 2][4]]);
+const juzRead = () => Object.keys(S.juz).length;
+const nextJuz = () => { for (let j = 1; j <= 30; j++) if (!S.juz[j]) return j; return 0; };
+const quranSeg = (j) => h('div', { class: 'seg', role: 'group', 'aria-label': 'Browse by' }, [['#/quran', 'Surahs', !j], ['#/juz', 'Juz', j]].map(([to, l, on]) => h('button', { type: 'button', 'aria-pressed': String(!!on), onclick: () => location.replace(to) }, l)));
+function pageJuzList() {
+  const n = juzRead(), next = nextJuz();
+  return h('div', { class: 'page' }, h('div', { class: 'head' }, h('h1', {}, 'Quran'), gear()), quranSeg(true),
+    h('p', { class: 'pad1' }, 'Thirty parts. One a day finishes the Quran in 30 days, which suits Ramadan well.'),
+    n > 0 && h('div', { class: 'plan' }, h('b', {}, n === 30 ? 'All 30 read, alhamdulillah' : `${n} of 30 read`), h('div', { class: 'cells', 'aria-hidden': 'true' }, juz.map((_, i) => h('i', { class: S.juz[i + 1] ? 'on' : null }))),
+      h('div', { class: 'row pad1' }, next > 0 && h('a', { class: 'btn', href: '#/juz/' + next }, 'Open Juz ' + next), btn('Start again', () => { const old = S.juz; S.juz = {}; save(); route(false); toast('Ticks cleared.', 'Undo', () => { S.juz = old; save(); route(false); }); }, 'btn light'))),
+    h('ul', { class: 'list' }, juz.map(([s, a], i) => { const [es, ea] = juzEnd(i + 1); return h('li', {}, h('a', { href: '#/juz/' + (i + 1) }, h('span', { class: 'num' }, i + 1), h('span', { class: 'grow' }, h('b', {}, `Juz ${i + 1}`), h('br'), h('span', { class: 'soft small' }, `${name(s)} ${s}:${a} to ${name(es)} ${es}:${ea}`)), S.juz[i + 1] && h('span', { class: 'count done' }, 'Read', icon('check')))); })));
+}
+function pageJuz(j, s, a) {
+  const [s1, a1] = juz[j - 1], [s2, a2] = juzEnd(j), kids = [];
+  for (let c = s1; c <= s2; c++) {
+    const from = c === s1 ? a1 : 1, to = c === s2 ? a2 : surahs[c - 1][4];
+    kids.push(h('header', { class: 'surahhead' }, h('p', { class: 'sura', lang: 'ar' }, surahs[c - 1][0]), h('p', {}, name(c)), h('p', { class: 'soft small' }, from === 1 && to === surahs[c - 1][4] ? `${to} verses` : `Verses ${from} to ${to}`), from === 1 && c !== 1 && c !== 9 && h('p', { class: 'ar basmala', lang: 'ar', dir: 'rtl' }, basmalaOf(c, 1))));
+    for (let n = from; n <= to; n++) kids.push(verseCard(c, n));
+  }
+  const end = h('div', { class: 'pad' });
+  const paint = () => end.replaceChildren(h('div', { class: 'plan' }, h('b', {}, S.juz[j] ? `Juz ${j} is read. ${juzRead()} of 30.` : `The end of Juz ${j}`), h('div', { class: 'row pad1' },
+    btn(S.juz[j] ? 'Mark as not read' : 'I’ve read this juz', () => { if (S.juz[j]) delete S.juz[j]; else S.juz[j] = session().date; save(); paint(); }, S.juz[j] ? 'btn light' : 'btn'), ...(j < 30 ? [h('a', { class: 'btn light', href: '#/juz/' + (j + 1) }, 'Juz ' + (j + 1))] : []))));
+  paint();
+  const page = h('div', {}, topBar('Juz ' + j, '#/juz', 'All juz'), kids, end);
+  rememberPlace(page, j);
+  page.after_ = () => { if (s && a) openAt(page, s, a); };
+  return page;
+}
 function pageQuran() {
   const out = h('div'), cont = continueCard();
   const draw = (limit = 30) => {
@@ -396,46 +499,51 @@ function pageQuran() {
   let t;
   const box = h('input', { id: 'q', type: 'search', class: 'search', placeholder: 'Surah, words, or 2:255', 'aria-label': 'Search the Quran', autocomplete: 'off', value: query, oninput: (e) => { query = e.target.value; clearTimeout(t); t = setTimeout(() => draw(), 160); } });
   draw();
-  return h('div', { class: 'page' }, h('div', { class: 'head' }, h('h1', {}, 'Quran'), gear()), box, cont, out);
+  return h('div', { class: 'page' }, h('div', { class: 'head' }, h('h1', {}, 'Quran'), gear()), quranSeg(false), box, cont, h('a', { class: 'cont', href: '#/memorise' }, icon('mic'), h('b', { class: 'grow' }, 'Memorise'), icon('next')), out);
 }
 
 let watcher;
-function pageSurah(s, a) {
+function verseCard(s, n) {
   const c = surahs[s - 1];
-  const verse = (n) => {
-    const menu = h('div', { class: 'vmenu', hidden: true },
-      btn('Start my daily verses here', () => { const old = S.daily; S.daily = { s, a: n, done: null }; save(); menu.hidden = true; toast(`Daily verses now start at ${s}:${n}.`, 'Undo', () => { S.daily = old; save(); }); }, 'btn light'),
-      btn('Copy', async () => { menu.hidden = true; try { await navigator.clipboard.writeText(`${arabic(s, n)}\n\n${E[s][n][0].replace(/\[\d+\]/g, '')}\n\nQuran ${s}:${n}. Saheeh International`); toast('Copied.'); } catch { toast('Copying is blocked in this browser.'); } }, 'btn light'));
-    return h('article', { class: 'verse', id: 'v' + n, 'data-a': n, 'data-s': s, 'aria-label': `Verse ${n}` },
-      h('div', { class: 'vbar' }, h('span', { class: 'n' }, `${s}:${n}`), playBtn(s, n), markBtn(s, n), iconBtn('more', `More for verse ${n}`, () => { menu.hidden = !menu.hidden; })),
-      menu, arabicEl(s, n), englishEl(s, n));
-  };
-  const all = Array.from({ length: c[4] }, (_, i) => i + 1);
-  const jump = h('select', { id: 'jump', 'aria-label': 'Go to verse', onchange: (e) => { location.replace(href(s, e.target.value)); } }, h('option', { value: '' }, 'Go to verse'), all.map((n) => h('option', { value: n }, n)));
-  const page = h('div', {},
-    h('div', { class: 'top' }, h('a', { class: 'icon', href: '#/quran', 'aria-label': 'All surahs' }, icon('back')), h('h1', {}, c[1]), gear()),
-    h('header', { class: 'surahhead' }, h('p', { class: 'sura', lang: 'ar' }, c[0]), h('p', {}, c[2]), h('p', { class: 'soft small' }, `${c[4]} verses · ${c[3]}`),
-      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', 'data-play': `${s}:`, onclick: () => play(s) }, icon('play'), h('span', {}, 'Play surah')), jump),
-      s !== 1 && s !== 9 && h('p', { class: 'ar basmala', lang: 'ar', dir: 'rtl' }, basmalaOf(s, 1))),
-    all.map(verse),
-    h('div', { class: 'pad row' }, s > 1 && h('a', { class: 'btn light', href: href(s - 1) }, name(s - 1)), h('span', { class: 'grow' }), s < 114 && h('a', { class: 'btn', href: href(s + 1) }, name(s + 1))));
-  // Remember the verse at the top of the screen once she has rested on it.
+  const menu = h('div', { class: 'vmenu', hidden: true },
+    btn('Start my daily verses here', () => { const old = S.daily; S.daily = { s, a: n, done: null }; save(); menu.hidden = true; toast(`Daily verses now start at ${s}:${n}.`, 'Undo', () => { S.daily = old; save(); }); }, 'btn light'),
+    h('a', { class: 'btn light', href: `#/memorise/${s}/${n}/${Math.min(c[4], n + (c[4] <= 8 ? c[4] : 2))}` }, 'Memorise from here'),
+    btn('Copy', async () => { menu.hidden = true; try { await navigator.clipboard.writeText(`${arabic(s, n)}\n\n${E[s][n][0].replace(/\[\d+\]/g, '')}\n\nQuran ${s}:${n}. Saheeh International`); toast('Copied.'); } catch { toast('Copying is blocked in this browser.'); } }, 'btn light'));
+  return h('article', { class: 'verse', id: `v${s}-${n}`, 'data-a': n, 'data-s': s, 'aria-label': `Verse ${n}` },
+    h('div', { class: 'vbar' }, h('span', { class: 'n' }, `${s}:${n}`), playBtn(s, n), markBtn(s, n), iconBtn('more', `More for verse ${n}`, () => { menu.hidden = !menu.hidden; })),
+    menu, arabicEl(s, n), englishEl(s, n));
+}
+// Remember the verse at the top of the screen once she has rested on it.
+function rememberPlace(page, j) {
   let t;
   const note = () => {
     clearTimeout(t);
     t = setTimeout(() => {
       if (!page.isConnected) return;
       const el = [...page.querySelectorAll('.verse')].find((v) => v.getBoundingClientRect().bottom > 130);
-      if (el) { S.last = { s, a: +el.dataset.a }; save(); }
+      if (el) { S.last = { s: +el.dataset.s, a: +el.dataset.a, ...(j && { j }) }; save(); }
     }, 900);
   };
   addEventListener('scroll', note, { passive: true }); watcher = () => { clearTimeout(t); removeEventListener('scroll', note); };
   note();
-  page.after_ = () => {
-    if (!a) return;
-    const go = () => page.querySelector('#v' + a)?.scrollIntoView({ block: 'start' });
-    go(); requestAnimationFrame(() => { go(); setTimeout(go, 120); });
-  };
+}
+function openAt(page, s, a) {
+  const go = () => page.querySelector(`#v${s}-${a}`)?.scrollIntoView({ block: 'start' });
+  go(); requestAnimationFrame(() => { go(); setTimeout(go, 120); });
+}
+function pageSurah(s, a) {
+  const c = surahs[s - 1];
+  const all = Array.from({ length: c[4] }, (_, i) => i + 1);
+  const jump = h('select', { id: 'jump', 'aria-label': 'Go to verse', onchange: (e) => { location.replace(href(s, e.target.value)); } }, h('option', { value: '' }, 'Go to verse'), all.map((n) => h('option', { value: n }, n)));
+  const page = h('div', {},
+    h('div', { class: 'top' }, h('a', { class: 'icon', href: '#/quran', 'aria-label': 'All surahs' }, icon('back')), h('h1', {}, c[1]), h('a', { class: 'icon', href: '#/settings', 'aria-label': 'Settings' }, icon('gear'))),
+    h('header', { class: 'surahhead' }, h('p', { class: 'sura', lang: 'ar' }, c[0]), h('p', {}, c[2]), h('p', { class: 'soft small' }, `${c[4]} verses · ${c[3]}`),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', 'data-play': `${s}:`, onclick: () => play(s) }, icon('play'), h('span', {}, 'Play surah')), jump),
+      s !== 1 && s !== 9 && h('p', { class: 'ar basmala', lang: 'ar', dir: 'rtl' }, basmalaOf(s, 1))),
+    all.map((n) => verseCard(s, n)),
+    h('div', { class: 'pad row' }, s > 1 && h('a', { class: 'btn light', href: href(s - 1) }, name(s - 1)), h('span', { class: 'grow' }), s < 114 && h('a', { class: 'btn', href: href(s + 1) }, name(s + 1))));
+  rememberPlace(page);
+  page.after_ = () => { if (a) openAt(page, s, a); };
   return page;
 }
 
@@ -443,8 +551,8 @@ function pageAdhkar(id) {
   const p = period();
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Time of day' }, [['m', 'Morning'], ['e', 'Evening']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === p), onclick: () => { chosen = { p: k, from: session().period }; route(false); } }, l)));
   const items = forPeriod(p);
-  const page = h('div', { class: 'page' }, h('div', { class: 'head' }, h('h1', {}, 'Adhkar'), h('a', { class: 'btn light', href: '#/edit' }, 'Edit my set')), seg,
-    items.length ? items.map((d) => h('article', { class: 'dhikr', id: 'd-' + d.id }, h('h2', {}, d.title), dhikrTags(d), dhikrBody(d), counter(d, p))) : h('p', { class: 'pad' }, 'Nothing here yet. Use Edit my set to add a dhikr.'));
+  const page = h('div', {}, topBar('My daily set', '#/adhkar', 'All adhkar'), h('div', { class: 'page' }, seg, h('p', { class: 'pad1 row' }, h('a', { class: 'btn light', href: '#/edit' }, 'Edit my set')),
+    items.length ? items.map((d) => h('article', { class: 'dhikr', id: 'd-' + d.id }, h('h2', {}, d.title), dhikrTags(d), dhikrBody(d), counter(d, p))) : h('p', { class: 'pad' }, 'Nothing here yet. Use Edit my set to add a dhikr.')));
   page.after_ = () => { if (id) document.getElementById('d-' + id)?.scrollIntoView(); };
   return page;
 }
@@ -463,9 +571,9 @@ function pageEdit() {
     if (focus) { const b = list.querySelector(`[data-id="${CSS.escape(focus[0])}"]`)?.querySelectorAll('button'); if (b) (b[focus[1] < 0 ? 0 : 1].disabled ? b[focus[1] < 0 ? 1 : 0] : b[focus[1] < 0 ? 0 : 1]).focus(); }
   };
   draw();
-  return h('div', {}, h('div', { class: 'top' }, h('a', { class: 'icon', href: '#/adhkar', 'aria-label': 'Back to adhkar' }, icon('back')), h('h1', {}, 'Edit my set'), h('span', { class: 'icon' })),
-    h('div', { class: 'page' }, h('a', { class: 'btn', href: '#/edit/new' }, 'Add a dhikr'), list,
-      h('p', { class: 'pad1' }, btn('Restore the original set', () => { const old = S.adhkar; const own = (old || []).filter((x) => !base[x.id]); S.adhkar = own.length ? [...original.map((d) => ({ id: d.id, when: 'b' })), ...own] : null; save(); draw(); toast('Original set restored. Anything you added is kept.', 'Undo', () => { S.adhkar = old; save(); draw(); }); }, 'btn light'))));
+  return h('div', {}, h('div', { class: 'top' }, h('a', { class: 'icon', href: '#/mine', 'aria-label': 'Back to my set' }, icon('back')), h('h1', {}, 'Edit my set'), h('span', { class: 'icon' })),
+    h('div', { class: 'page' }, h('p', { class: 'soft' }, 'To add something from the site, open any set or dua and tap Add to my set.'), h('p', { class: 'pad1' }, h('a', { class: 'btn', href: '#/edit/new' }, 'Add my own')), list,
+      h('p', { class: 'pad1' }, btn('Restore the original set', () => { const old = S.adhkar; const ids = new Set(original.map((d) => d.id)); const own = (old || []).filter((x) => !ids.has(x.id)); S.adhkar = own.length ? [...starting(), ...own] : null; save(); draw(); toast('Original set restored. Anything you added is kept.', 'Undo', () => { S.adhkar = old; save(); draw(); }); }, 'btn light'))));
 }
 
 function pageForm(id) {
@@ -498,8 +606,9 @@ function pageForm(id) {
 }
 
 function pageSaved() {
-  return h('div', { class: 'page' }, h('div', { class: 'head' }, h('h1', {}, 'Saved'), gear()), continueCard(),
-    S.bookmarks.length ? h('ul', { class: 'list' }, S.bookmarks.map((b) => verseRow(b.s, b.a, markBtn(b.s, b.a, () => route(false))))) : h('p', { class: 'pad1 soft' }, 'No bookmarks yet. Tap the ribbon beside any verse to keep it here.'));
+  return h('div', { class: 'page' }, h('div', { class: 'head' }, h('h1', {}, 'Saved'), h('a', { class: 'icon', href: '#/settings', 'aria-label': 'Settings' }, icon('gear'))), continueCard(),
+    S.hadith.length > 0 && [h('h2', { class: 'pad1' }, 'Hadiths'), h('ul', { class: 'list' }, S.hadith.map(hadithRow))], S.bookmarks.length > 0 && S.hadith.length > 0 && h('h2', { class: 'pad1' }, 'Verses'),
+    S.bookmarks.length ? h('ul', { class: 'list' }, S.bookmarks.map((b) => verseRow(b.s, b.a, markBtn(b.s, b.a, () => route(false))))) : !S.hadith.length && h('p', { class: 'pad1 soft' }, 'No bookmarks yet. Tap the ribbon beside any verse or hadith to keep it here.'));
 }
 
 async function exportData() {
@@ -532,7 +641,7 @@ function pageSettings() {
       h('section', { class: 'set' }, h('h2', {}, 'Text size'), h('div', { class: 'note' }, h('p', { class: 'ar', lang: 'ar', dir: 'rtl' }, Q[1][1]), h('p', { class: 'en' }, E[1][1][0].replace(/\[\d+\]/g, ''))), size('ar', 'Arabic', 4, 24, 56), size('en', 'English', 2, 16, 28)),
       h('section', { class: 'set' }, h('h2', {}, 'Light and dark'), h('div', { class: 'seg' }, [['auto', 'By time'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(S.theme === k), onclick: () => { S.theme = k; redo(); } }, l))), h('p', { class: 'soft small pad1' }, 'By time is dark from 7pm to 6:30am in Lagos.')),
       h('section', { class: 'set' }, h('h2', {}, 'Transliteration'), h('div', { class: 'seg' }, [[true, 'Show'], [false, 'Hide']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(S.translit === k), onclick: () => { S.translit = k; redo(); } }, l)))),
-      h('section', { class: 'set' }, h('h2', {}, 'Backup'), h('p', { class: 'soft' }, 'Your bookmarks, place, counts and adhkar live only in this browser. Export a file to keep a copy or move to another phone.'), h('div', { class: 'row pad1' }, btn('Export', exportData), btn('Import', () => pick.click(), 'btn light'), pick), S.backup && h('p', { class: 'soft small' }, 'Last export: ' + S.backup)),
+      h('section', { class: 'set' }, h('h2', {}, 'Backup'), h('p', { class: 'soft' }, 'Your bookmarks, place, counts, adhkar, sunnah plan and memorising live only in this browser. Export a file to keep a copy or move to another phone.'), h('div', { class: 'row pad1' }, btn('Export', exportData), btn('Import', () => pick.click(), 'btn light'), pick), S.backup && h('p', { class: 'soft small' }, 'Last export: ' + S.backup)),
       h('p', { class: 'pad1' }, h('a', { class: 'btn light', href: '#/about' }, 'About and sources'))));
 }
 
@@ -540,9 +649,9 @@ function pageAbout() {
   const a = (t, u) => h('a', { href: u, rel: 'noopener noreferrer', target: '_blank' }, t);
   return h('div', {}, h('div', { class: 'top' }, h('a', { class: 'icon', href: '#/settings', 'aria-label': 'Back to settings' }, icon('back')), h('h1', {}, 'About'), h('span', { class: 'icon' })),
     h('div', { class: 'page about' },
-      h('p', {}, 'A personal site for daily Quran and adhkar. No login, no tracking. Text works offline after the first visit; audio streams.'),
+      h('p', {}, 'A personal site for daily Quran, adhkar and hadith. No login, no tracking. The Quran, adhkar, topics and prayer guide work offline after the first visit. Hadith chapters stay on your phone once you have opened them. Audio streams.'),
       h('h2', {}, 'Quran, Arabic'),
-      h('p', {}, a('Tanzil Project', 'https://tanzil.net'), ', Uthmani text, version 1.1. Tanzil Quran Text, Copyright (C) 2007-2021 Tanzil Project, Creative Commons Attribution 3.0. The text is unchanged. The opening Bismillah of each surah is shown on its own line.'),
+      h('p', {}, a('Tanzil Project', 'https://tanzil.net'), ', Uthmani text, version 1.1. Tanzil Quran Text, Copyright (C) 2007-2021 Tanzil Project, Creative Commons Attribution 3.0. The text is unchanged. The opening Bismillah of each surah is shown on its own line. The juz divisions are from ', a('Tanzil’s metadata', 'https://tanzil.net/docs/quran_metadata'), ' (Creative Commons Attribution).'),
       h('p', {}, 'Checked: 114 surahs and 6,236 verses, none missing or empty. Every verse was compared with the King Fahd Complex Hafs text (from Quranpedia). They agree, leaving aside alif, waw, ya and vowel marks, which the two editions encode differently.'),
       h('h2', {}, 'Quran, English'),
       h('p', {}, 'Saheeh International, published by Noor International Center, from ', a('QuranEnc.com', 'https://quranenc.com/en/browse/english_saheeh'), ', version 1.1.2. Used unchanged under ', a('QuranEnc’s terms', 'https://quranenc.com/en/home/api'), '. Tap a small number in the text to read its footnote. Footnote 403, at 7:143, is missing from the source file. No translation replaces the Arabic.'),
@@ -558,31 +667,56 @@ function pageAbout() {
         h('li', {}, 'Transliteration of Quran duas under “Give me one” is from ', a('Tanzil', 'https://tanzil.net/trans/'), ', for non-commercial use, with its formatting removed.')),
       h('h2', {}, 'Salatul Tunjina'),
       h('p', {}, 'This is a later salawat, not a hadith. Al-Sakhawi records it in al-Qawl al-Badiʿ from al-Fakihani, who heard it from Shaykh Musa al-Darir, who saw it in a dream. The Arabic was checked against a scan of the printed page (p. 415). The vowelled text and transliteration are from ', a('HadithAnswers', 'https://islamqa.org/hanafi/hadithanswers/154943/durud-tunjina/'), '. Other books carry slightly longer wordings. No published English translation could be verified, so the meaning is left out.'),
+      h('h2', {}, 'Sets and duas'),
+      h('ul', {},
+        h('li', {}, 'Hisn al-Muslim, by Saʿid al-Qahtani: from ', a('Hisn-Muslim-Json', 'https://github.com/wafaaelmaandy/Hisn-Muslim-Json'), ' and ', a('hisn_almuslim_json', 'https://github.com/rn0x/hisn_almuslim_json'), ', compared with each other. The second gave the source notes. Neither states a licence for the book itself. A few corrections and shorter wordings of mine are marked where they appear.'),
+        h('li', {}, 'Al-Ma’thurat, the short version by Hasan al-Banna: from ', a('Mathurat', 'https://github.com/adiman-dev/Mathurat'), ', free to use. I compared the order and the counts with a printed edition by eye. Two wordings follow the hadith where the copies differ.'),
+        h('li', {}, 'Manzil: the verses collected by Muhammad Talha al-Kandhlawi, shown from Tanzil’s text.'),
+        h('li', {}, 'Where it says “written for this site”, the transliteration or meaning was prepared by Claude, the AI that built the site. It has not been checked by a scholar.')),
+      h('h2', {}, 'Hadith'),
+      h('p', {}, 'Eleven books are from ', a('HadithsJSONFormat', 'https://github.com/CheeseWithSauce/HadithsJSONFormat'), ' and the two forties and the Muwatta are from ', a('Hadith API', 'https://github.com/fawazahmed0/hadith-api'), '. Both take their text and grades from sunnah.com. The files are offered freely, but the rights of each English translator are not stated, so this copy is for personal use.'),
+      h('p', {}, 'Grades are shown as the source gives them. Some entries have none. Every hadith in Bukhari was matched by number with a second copy, and most of the other five main books were too. Entries with no text or no English were left out: 40 in the Muwatta and one in Muslim. Musnad Ahmad, ad-Darimi and Mishkat are not here because the copies I found were incomplete or mostly ungraded.'),
+      h('h2', {}, 'Topics'),
+      h('p', {}, 'Claude chose the verses, hadiths and duas for each topic and read each one for fit. This is not a scholar’s selection. No hadith marked weak was used, and those outside Bukhari and Muslim all carry a grade.'),
+      h('h2', {}, 'Sunnah acts'),
+      h('p', {}, 'Each one shows the hadith it comes from. Reciting Surah al-Kahf on Fridays is not in the list, because its narration is not in the books here and I could not check it. Reminders go into your phone’s own calendar; this site sends nothing. Islamic dates follow the Umm al-Qura calendar.'),
+      h('h2', {}, 'Learn to pray'),
+      h('p', {}, 'Each step links to the hadith or verse it comes from. The adhan and iqamah follow Abu Dawud 499 and 500, letter for letter. The drawings were made for this site. A teacher is still the best way to check your prayer.'),
+      h('h2', {}, 'Memorising'),
+      h('p', {}, a('Tilawa', 'https://github.com/yazinsai/tilawa'), ' version 3.1.0 (MIT licence) with ', a('ONNX Runtime', 'https://github.com/microsoft/onnxruntime'), ' (MIT licence) follows your voice on your own phone. Nothing you say is recorded or sent, and its usage reports are turned off. In its makers’ test with real learners it caught 42 of 70 mistakes, and about 9 in 10 of the mistakes it reported were real. It does not support children’s voices or very fast reading. ', a('Licence', 'voice/LICENSE-tilawa.txt'), ' and ', a('notices', 'voice/NOTICE-tilawa.md'), '.'),
       h('h2', {}, 'Fonts'),
       h('p', {}, 'Amiri Quran and Source Sans 3, both under the SIL Open Font License.')));
 }
 
 /* ---------- routing ---------- */
-const TABS = [['today', 'Today', 'today'], ['quran', 'Quran', 'book'], ['adhkar', 'Adhkar', 'beads'], ['saved', 'Saved', 'mark']];
+const TABS = [['today', 'Today', 'today'], ['quran', 'Quran', 'book'], ['adhkar', 'Adhkar', 'beads'], ['hadith', 'Hadith', 'quote'], ['topics', 'Topics', 'tag']];
+const UNDER = { edit: 'adhkar', mine: 'adhkar', set: 'adhkar', memorise: 'quran', juz: 'quran', learn: 'today', sunnah: 'today', saved: '', settings: '', about: '' };
 const scrolls = {};
 let current = null;
 function route(fresh = true) {
-  const [, page = 'today', x, y] = (location.hash || '#/today').split('/');
-  watcher?.(); watcher = null;
+  const [, page = 'today', x, y, z] = (location.hash || '#/today').split('/');
+  watcher?.(); watcher = null; leavePractice();
   let el;
   if (page === 'quran' && isRef({ s: +x, a: 1 })) el = pageSurah(+x, isRef({ s: +x, a: +y }) ? +y : 0);
+  else if (page === 'juz') el = +x >= 1 && +x <= 30 && Number.isInteger(+x) ? pageJuz(+x, +y, +z) : pageJuzList();
   else if (page === 'edit') el = x ? pageForm(decodeURIComponent(x)) : pageEdit();
-  else el = ({ quran: pageQuran, adhkar: () => pageAdhkar(x), saved: pageSaved, settings: pageSettings, about: pageAbout }[page] || pageToday)();
+  else if (page === 'hadith') el = y ? pageChapter(x, +y, z === undefined ? 0 : +z) : x ? pageBook(x) : pageHadith();
+  else if (page === 'topics') el = x ? pageTopic(x) : pageTopics();
+  else if (page === 'set') el = pageSet(x, y);
+  else if (page === 'sunnah') el = x ? pageAct(x) : pageSunnah();
+  else if (page === 'learn') el = x ? pageSection(x, y === undefined ? null : +y) : pageLearn();
+  else if (page === 'memorise') el = isRef({ s: +x, a: +y }) && isRef({ s: +x, a: +z }) && +z >= +y ? pagePractice(+x, +y, +z) : pageMemorise();
+  else el = ({ quran: pageQuran, adhkar: pageHub, mine: () => pageAdhkar(x), saved: pageSaved, settings: pageSettings, about: pageAbout }[page] || pageToday)();
   app.replaceChildren(...[el].flat());
-  const tab = page === 'edit' ? 'adhkar' : page;
-  $('#tabs').replaceChildren(...TABS.map(([k, l, i]) => h('a', { href: '#/' + k, 'aria-current': k === tab || (k === 'today' && !['quran', 'adhkar', 'saved', 'settings', 'about'].includes(tab)) ? 'page' : null }, icon(i), l)));
+  const tab = UNDER[page] ?? (TABS.some((t) => t[0] === page) ? page : 'today');
+  $('#tabs').replaceChildren(...TABS.map(([k, l, i]) => h('a', { href: '#/' + k, 'aria-current': k === tab ? 'page' : null }, icon(i), l)));
   document.title = (app.querySelector('h1')?.textContent || 'Today') + ' · Daily Quran';
   if (fresh) { scrollTo(0, scrolls[location.hash] && !y ? scrolls[location.hash] : 0); if (current !== null) app.focus({ preventScroll: true }); }
-  if (fresh) el.after_?.();
+  if (fresh) [el].flat()[0]?.after_?.();
   current = location.hash;
   drawPlayer();
 }
-addEventListener('scroll', () => { if (current === location.hash && ['#/quran', '#/saved'].includes(current)) scrolls[current] = scrollY; }, { passive: true });
+addEventListener('scroll', () => { if (current === location.hash && /^#\/(quran|juz|saved|adhkar|topics|learn|sunnah|memorise|hadith(\/[a-z]+)?|topics\/\w+|set\/\w+)$/.test(current)) scrolls[current] = scrollY; }, { passive: true });
 history.scrollRestoration = 'manual';
 
 let seen;
@@ -592,7 +726,7 @@ function refresh() { // the day, or morning and evening, may have changed while 
   window.applyTheme(S.theme);
   if (stamp() === seen) return;
   seen = stamp();
-  if (/^(#\/today|#\/adhkar.*|)$/.test(location.hash)) route(false);
+  if (/^(#\/today|#\/adhkar|#\/mine.*|)$/.test(location.hash)) route(false);
 }
 
 (async () => {
@@ -609,3 +743,5 @@ function refresh() { // the day, or morning and evening, may have changed while 
   navigator.storage?.persist?.().catch(() => {});
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
+
+export { $, h, icon, iconBtn, btn, toast, session, S, save, surahs, library, name, num, href, arabic, arabicText, arabicEl, englishEl, quranRange, dhikrBody, dhikrTags, refLinks, BOOKS, counter, counts, mine, forPeriod, editable, period, play, playLoop, stop, playBtn, markBtn, gear, topBar, verseRow, route, get, plain, plainAr, Q, isRef, basmalaOf, drawPlayer };
