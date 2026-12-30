@@ -1,5 +1,5 @@
 // The beginner's guide to prayer. Words come from data/salah.json, drawings from art.js.
-import { h, icon, btn, S, save, library, dhikrBody, refLinks, name, href, quranRange, arabicEl, englishEl, topBar, play, route, drawPlayer } from './app.js';
+import { h, icon, btn, S, save, library, dhikrBody, refLinks, name, href, quranRange, arabicEl, latinEl, englishEl, topBar, play, route, drawPlayer } from './app.js';
 import { picture } from './art.js';
 
 const ORDER = () => library.salah;
@@ -39,7 +39,7 @@ export function pageSection(id, n) {
       (c.say || []).map(say),
       c.lines && h('div', { class: 'lines' }, c.lines.map((l) => h('div', { class: 'say' }, l.only && h('p', { class: 'tag' }, l.only), h('p', { class: 'ar', lang: 'ar', dir: 'rtl' }, l.ar), S.translit && h('p', { class: 'tl' }, l.translit), h('p', { class: 'en' }, l.meaning), h('p', { class: 'times' }, l.count === 1 ? 'Once' : `${l.count} times`)))),
       c.tag && h('p', { class: 'note' }, c.tag),
-      c.q && h('details', { class: 'gloss' }, h('summary', {}, 'The verse behind this'), c.q.map((r) => { const { s: su, a } = quranRange(r); return h('div', {}, arabicEl(su, a), englishEl(su, a), h('p', { class: 'src' }, h('a', { href: href(su, a) }, `${name(su)} ${r}`))); })),
+      c.q && h('details', { class: 'gloss' }, h('summary', {}, 'The verse behind this'), c.q.map((r) => { const { s: su, a } = quranRange(r); return h('div', {}, arabicEl(su, a), latinEl(su, a), englishEl(su, a), h('p', { class: 'src' }, h('a', { href: href(su, a) }, `${name(su)} ${r}`))); })),
       c.refs && h('p', { class: 'src' }, 'From: ', refLinks(c.refs)),
       h('div', { class: 'nav' }, n > 0 && btn('Back', () => go(n - 1), 'btn light'), next)));
   page.after_ = drawPlayer;

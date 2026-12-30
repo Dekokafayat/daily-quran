@@ -69,7 +69,7 @@ function download(list) {
 }
 function google(x) {
   const d = coming(x, add(session().date, x.eve ? 1 : 0), 385)[0], day = x.eve ? add(d, -1) : d, title = (x.eve ? 'Tomorrow: ' : '') + x.title;
-  const q = new URLSearchParams({ action: 'TEMPLATE', text: title, details: x.how || '', dates: `${stamp(day, x.time)}/${stamp(day, x.time)}`, ctz: 'Africa/Lagos' });
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: title, details: x.how || '', dates: `${stamp(day, x.time)}/${stamp(day, x.time)}`, ctz: S.here ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'Africa/Lagos' });
   if (!x.hijri) q.set('recur', 'RRULE:' + rule(x));
   return 'https://calendar.google.com/calendar/render?' + q;
 }

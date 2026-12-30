@@ -1,6 +1,6 @@
 // Memorising: listen and repeat, hide the words, recite to the phone, and come back to it later.
 // The listening runs on the phone (Tilawa engine, files in /voice). No sound is sent anywhere.
-import { h, icon, iconBtn, btn, toast, session, S, save, surahs, name, num, href, arabic, basmalaOf, englishEl, topBar, playLoop, playBtn, stop, route, isRef } from './app.js';
+import { h, icon, iconBtn, btn, toast, session, S, save, surahs, name, num, href, arabic, basmalaOf, latinEl, englishEl, topBar, playLoop, playBtn, stop, route, isRef } from './app.js';
 
 const GAPS = [1, 3, 7, 14, 30, 60, 90]; // days until the next look
 const today = () => session().date;
@@ -21,7 +21,7 @@ export function pageMemorise() {
   const fill = () => { range.replaceChildren(h('label', {}, 'From verse', sel(max(), pick.a, 'From verse')), h('label', {}, 'To verse', sel(max(), Math.min(max(), pick.a + (max() <= 8 ? max() : 2)), 'To verse'))); const [f, t] = range.querySelectorAll('select'); f.onchange = () => { if (+t.value < +f.value) t.value = Math.min(max(), +f.value + 2); }; t.onchange = () => { if (+t.value < +f.value) f.value = t.value; }; };
   fill();
   return h('div', {}, topBar('Memorise', '#/quran'), h('div', { class: 'page' },
-    list.length > 0 && [h('h2', {}, 'My passages'), h('ul', { class: 'list' }, list.map((m) => h('li', { class: 'r' }, h('a', { class: 'grow plain', href: link(m) }, h('b', {}, label(m)), h('br'), h('span', { class: 'soft small' }, isDue(m) ? 'Ready to revise' : 'Next look: ' + nice(m.next))),
+    list.length > 0 && [h('h2', {}, 'My passages'), h('ul', { class: 'list' }, list.map((m) => h('li', { class: 'r' }, h('a', { class: 'grow plain', href: link(m) }, h('b', {}, label(m)), h('br'), h('span', { class: 'soft small' }, isDue(m) ? 'Ready to revise' : 'Next look: ' + nice(m.next), m.p?.length ? ` · last score ${m.p.at(-1)}` : '')),
       iconBtn('close', 'Remove ' + label(m), () => { const old = S.memo; S.memo = S.memo.filter((x) => x !== m); save(); route(false); toast('Removed.', 'Undo', () => { S.memo = old; save(); route(false); }); }))))],
     h('h2', { class: list.length ? 'gap' : '' }, 'Choose a passage'), h('p', { class: 'soft' }, 'Three to five verses at a time is plenty.'), h('div', { class: 'pad1' }, su), range,
     h('p', { class: 'pad1' }, btn('Start', () => { const [f, t] = range.querySelectorAll('select'); location.hash = `#/memorise/${pick.s}/${f.value}/${t.value}`; })),
@@ -59,7 +59,7 @@ export function pagePractice(s, a, b) {
       if (bits) { bits.el = el; words.push(bits); }
       if (i === parts.length - 1) p.append(h('span', { class: 'nb' }, el, h('span', { class: 'end', 'aria-hidden': 'true' }, ' \u06DD' + num(n)))); else p.append(el, ' ');
     });
-    const verdict = h('div', { class: 'verdict', role: 'status' }), en = h('details', { class: 'gloss' }, h('summary', {}, 'Meaning'), englishEl(s, n));
+    const verdict = h('div', { class: 'verdict', role: 'status' }), en = h('details', { class: 'gloss' }, h('summary', {}, S.translit ? 'Transliteration and meaning' : 'Meaning'), latinEl(s, n), englishEl(s, n));
     verses.push({ n, verdict, peek: btn('Show', () => { const ws = words.filter((x) => x.a === n), all = ws.every((x) => x.peek); ws.forEach((x) => { x.peek = !all; }); paint(); }, 'small'), art: null });
     const v = verses.at(-1);
     v.art = h('article', { class: 'verse drill' }, h('div', { class: 'vbar' }, h('a', { class: 'n', href: href(s, n) }, `${s}:${n}`), v.peek, playBtn(s, n)), basmalaOf(s, n) && h('p', { class: 'ar basmala', lang: 'ar', dir: 'rtl' }, basmalaOf(s, n)), p, verdict, en);
@@ -86,12 +86,13 @@ export function pagePractice(s, a, b) {
   const saved = () => S.memo.find((m) => m.s === s && m.a === a && m.b === b);
   function log(good) {
     let m = saved();
-    if (!m) { m = { s, a, b, n: 0, next: null, last: null }; S.memo.push(m); }
+    if (!m) { m = { s, a, b, n: 0, next: null, last: null, p: [] }; S.memo.push(m); }
     if (good) { if (m.last !== today()) { m.next = plus(GAPS[m.n]); m.n = Math.min(m.n + 1, GAPS.length - 1); } } else { m.n = 0; m.next = plus(1); }
-    m.last = good ? today() : null; save();
+    m.last = good ? today() : null; if (result && !result.kept) keepScore(m); save();
     toast(`Saved. Next look: ${nice(m.next)}.`);
     bottom.replaceChildren(selfCheck());
   }
+  function keepScore(m) { m.p = [...(m.p || []), result.score].slice(-8); result.kept = true; }
   const selfCheck = () => { const m = saved(); return h('div', {}, h('h3', {}, 'How did it go?'), h('p', { class: 'soft small' }, m?.next && !isDue(m) ? `This passage comes back on ${nice(m.next)}.` : 'I’ll bring this passage back to you when it is time to revise.'), h('div', { class: 'row pad1' }, btn('I know it', () => log(true)), btn('Not yet', () => log(false), 'btn light'))); };
 
   /* reciting */
@@ -165,11 +166,13 @@ export function pagePractice(s, a, b) {
       if (!heard) { panelIdle('I didn’t catch that. Hold the phone a little closer and recite at a calm pace.'); clear(); paint(); bottom.replaceChildren(selfCheck()); return; }
       for (const x of words) if (!x.state) x.state = 'unheard';
       const ok = words.filter((x) => x.state === 'ok').length, extra = verses.some((v) => v.extra);
-      result = { ok, total }; for (const v of verses) verdict(v, true);
+      const all = ok === total && !extra, score = all ? 100 : Math.min(99, Math.round(ok / (total + verses.filter((v) => v.extra).length) * 100));
+      result = { ok, total, score }; const past = saved(), before = past?.p?.at(-1); if (past) { keepScore(past); save(); }
+      for (const v of verses) verdict(v, true);
       panelIdle(); paint();
-      const all = ok === total && !extra, first = verses.find((v) => words.some((x) => x.a === v.n && x.state !== 'ok') || v.extra);
-      bottom.replaceChildren(h('div', { class: 'score' }, h('p', { class: 'big' }, h('b', {}, `${ok} of ${total}`), ' words right'),
-        h('p', { class: 'soft' }, all ? 'Every word was in its place. MashaAllah.' : 'The marked words are the ones to look at. If I marked one you know you said, trust your teacher over me.'),
+      const first = verses.find((v) => words.some((x) => x.a === v.n && x.state !== 'ok') || v.extra);
+      bottom.replaceChildren(h('div', { class: 'score' }, h('p', { class: 'big' }, h('b', {}, String(score)), ' out of 100'), h('p', {}, `${ok} of ${total} words right.${before === undefined ? '' : ` Last time: ${before}.`}`),
+        h('p', { class: 'soft' }, all ? 'I heard no mistakes. MashaAllah.' : 'The marked words are the ones to look at. If I marked one you know you said, trust your teacher over me.'),
         h('div', { class: 'row pad1' }, btn(all ? 'Save and revise later' : 'Practise tomorrow', () => log(all || ok / total >= .95)), first && btn('Go to the first one', () => first.art.scrollIntoView({ block: 'center', behavior: 'smooth' }), 'btn light'))));
       bottom.scrollIntoView({ block: 'end', behavior: 'smooth' });
     }
@@ -190,5 +193,5 @@ export function pagePractice(s, a, b) {
   return h('div', {}, topBar(`${name(s)} ${a}${b > a ? '–' + b : ''}`, '#/memorise', 'All passages'),
     h('div', { class: 'pad top0' }, tools, panel), verses.map((v) => v.art), bottom,
     more && h('p', { class: 'pad top0' }, h('a', { class: 'btn light', href: `#/memorise/${s}/${b + 1}/${more}` }, `Next verses: ${b + 1}–${more}`)),
-    h('p', { class: 'pad top0 soft small' }, 'This is a practice partner, not a teacher. It checks for wrong, missing and extra words. It does not judge tajweed, and it can miss a mistake or mark a right word wrong.'));
+    h('p', { class: 'pad top0 soft small' }, 'This is a practice partner, not a teacher. The score is for getting the words right. It does not judge tajweed, and it can miss a mistake or mark a right word wrong.'));
 }

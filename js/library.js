@@ -1,5 +1,5 @@
 // Adhkar sets, duas by occasion, the hadith books and the topics.
-import { h, icon, iconBtn, btn, toast, session, S, save, library, name, href, arabicEl, englishEl, quranRange, dhikrBody, dhikrTags, counter, counts, mine, forPeriod, editable, period, playBtn, markBtn, gear, topBar, route, get, plain, plainAr, basmalaOf } from './app.js';
+import { h, icon, iconBtn, btn, toast, session, S, save, library, name, href, arabicEl, latinEl, englishEl, quranRange, dhikrBody, dhikrTags, counter, counts, mine, forPeriod, editable, period, playBtn, markBtn, gear, topBar, route, get, plain, plainAr, basmalaOf } from './app.js';
 
 /* ---------- adhkar ---------- */
 const occasions = () => library.occasions.flatMap((g) => g.sets);
@@ -169,7 +169,7 @@ export function pageTopic(id) {
   const jump = (to) => btn(to, () => page.querySelector(`[data-part="${to}"]`).scrollIntoView({ behavior: 'smooth' }), 'btn light');
   const page = h('div', {}, topBar(t.title, '#/topics', 'All topics'), h('div', { class: 'pad row' }, jump('Verses'), t.h.length > 0 && jump('Hadiths'), duas.length > 0 && jump('Duas')),
     h('h2', { class: 'part', 'data-part': 'Verses' }, 'Verses'),
-    t.q.map((r) => { const { s, a, b } = quranRange(r); return h('article', { class: 'verse' }, h('div', { class: 'vbar' }, h('a', { class: 'n', href: href(s, a) }, `${name(s)} ${r.replace('-', '–')}`), playBtn(s, a), markBtn(s, a)), basmalaOf(s, a) && h('p', { class: 'ar basmala', lang: 'ar', dir: 'rtl' }, basmalaOf(s, a)), Array.from({ length: b - a + 1 }, (_, i) => a + i).map((n) => [arabicEl(s, n), englishEl(s, n)])); }),
+    t.q.map((r) => { const { s, a, b } = quranRange(r); return h('article', { class: 'verse' }, h('div', { class: 'vbar' }, h('a', { class: 'n', href: href(s, a) }, `${name(s)} ${r.replace('-', '–')}`), playBtn(s, a), markBtn(s, a)), basmalaOf(s, a) && h('p', { class: 'ar basmala', lang: 'ar', dir: 'rtl' }, basmalaOf(s, a)), Array.from({ length: b - a + 1 }, (_, i) => a + i).map((n) => [arabicEl(s, n), latinEl(s, n), englishEl(s, n)])); }),
     t.h.length > 0 && [h('h2', { class: 'part', 'data-part': 'Hadiths' }, 'Hadiths'), t.h.map(hadithInline)],
     duas.length > 0 && [h('h2', { class: 'part', 'data-part': 'Duas' }, 'Duas'), h('div', { class: 'pad0 side' }, h('ul', { class: 'list' }, duas.map((s) => row('#/set/' + s.id, s.title, s.items.length > 1 ? s.items.length + ' duas' : ''))))],
     h('p', { class: 'pad soft small' }, 'Chosen for this site to help you find a starting place. It is not a scholar’s ruling, and each verse has more context in its surah.'));

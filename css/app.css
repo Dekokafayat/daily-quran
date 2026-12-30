@@ -46,11 +46,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .note{background:var(--tint);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px;line-height:1.5;white-space:pre-line}
 .tag{display:inline-block;background:var(--tint);border-radius:8px;padding:3px 10px;font-size:15px}
 
-.sky{position:relative;overflow:hidden;color:var(--sky-ink);background:linear-gradient(var(--sky-a),var(--sky-b));padding:calc(16px + env(safe-area-inset-top)) 20px 0;height:calc(268px + env(safe-area-inset-top));margin-left:calc(50% - 50vw);width:100vw}
+.sky{position:relative;overflow:hidden;color:var(--sky-ink);background:linear-gradient(var(--sky-a),var(--sky-b));padding:calc(16px + env(safe-area-inset-top)) 20px 0;height:calc(196px + env(safe-area-inset-top));margin-left:calc(50% - 50vw);width:100vw}
 .sky .in{max-width:640px;margin:auto;position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px}
 .sky .icon{color:inherit}
 .sky p{margin-top:6px}
-.sky svg.scene{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:170px}
+.sky svg.scene{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:120px}.sky h1{font-size:27px}
+section.first{position:relative;margin-top:-22px;padding-top:0}.head .btn{flex:none}
 section.block{padding:30px 20px 6px}
 .block>h2+*{margin-top:4px}
 .passage .ar{margin-top:14px}
@@ -79,8 +80,8 @@ textarea{min-height:96px;resize:vertical;line-height:1.5}
 textarea.ar{font-size:26px;line-height:2}
 ::placeholder{color:var(--soft);opacity:1}
 .search{margin-top:18px}
-.surahhead{text-align:center;padding:26px 20px 8px}
-.surahhead .sura{font-size:42px;line-height:1.6}
+.surahhead{text-align:center;padding:18px 20px 8px}
+.surahhead .sura{font-size:42px;line-height:2}
 .surahhead .row{justify-content:center;margin-top:16px}
 .surahhead select{width:auto}
 .verse{padding:20px 20px 22px;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 260px}
@@ -217,3 +218,5 @@ main:focus-visible{outline:0}
 .tickbox{width:44px;height:44px;min-height:0;padding:0;border:2px solid var(--soft);border-radius:50%;display:grid;place-items:center;flex:none}.tickbox[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#0B2A5B}
 .top-0{margin-top:0}
 .plan .btn.light,.score .btn.light{background:var(--bg)}
+.steps{margin:12px 0 0;padding-left:24px}.steps li{padding:5px 0 5px 4px}
+.sil{opacity:.55}.gloss>.tl{margin-bottom:8px}.dhikr div+.tl,.dhikr-one div+.tl{margin-top:18px}

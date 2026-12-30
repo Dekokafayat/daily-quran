@@ -14,6 +14,7 @@ for (const f of ['quran-uthmani.txt', 'quran-search.txt']) {
   assert.ok(v.every((x) => /[\u0621-\u064a]/.test(x[2]) && !x[2].includes('\uFFFD')), f);
   assert.ok(read(f).includes('Copyright (C) 2007'), f + ' keeps the Tanzil notice');
 }
+assert.deepEqual(parse(read('quran-translit.txt')).map((x) => `${x[0]}:${x[1]}`), want, 'transliteration');
 const b = parse(read('quran-uthmani.txt'));
 for (const x of b.filter((x) => x[1] === 1 && x[0] !== 1)) assert.equal(/^بسم ٱلله ٱلرحمن ٱلرحيم /.test(x[2].replace(/[\u064b-\u065f\u0670\u0640]/g, '')), x[0] !== 9, 'basmala ' + x[0]);
 en.forEach((s, i) => { assert.equal(s.length, su[i][4]); s.forEach((v, j) => {
